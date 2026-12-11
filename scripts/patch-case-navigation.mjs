@@ -13,6 +13,9 @@ export function patchCaseNavigation(html, source) {
     script = script.replace(before,after);
   };
   replace("    dialog.classList.toggle('instant',instant);const revision=++caseRevision;casePhase='opening';", "    if(!caseNavigation.enter(index,trigger))return false;\n    dialog.classList.toggle('instant',instant);const revision=++caseRevision;casePhase='opening';");
+  // Focus the dialog immediately; a delayed focus can interrupt an edit in WebKit.
+  replace("    if(!dialog.open)dialog.showModal();dialog.classList.add('open');body.style.overflow='hidden';void dialog.offsetWidth;", "    if(!dialog.open)dialog.showModal();dialog.classList.add('open');body.style.overflow='hidden';$('#csClose').focus({preventScroll:true});void dialog.offsetWidth;");
+  replace("casePhase='open';dialog.classList.add('shown');$('#csClose').focus({preventScroll:true});", "casePhase='open';dialog.classList.add('shown');");
   replace("    if(!dialog.open||casePhase==='closing')return;\n    const revision=++caseRevision;casePhase='closing';", "    if(!dialog.open||casePhase==='closing')return;\n    if(caseNavigation.leave(after,destination))return;\n    const revision=++caseRevision;casePhase='closing';");
   replace("    if(casePhase==='closing'||casePhase==='swapping')return;\n    const revision=++caseRevision;casePhase='swapping';", "    if(casePhase==='closing'||casePhase==='swapping')return;\n    if(!caseNavigation.enter(index))return;\n    const revision=++caseRevision;casePhase='swapping';");
   replace("  dialog.addEventListener('close',", "  /* case-navigation-v1 */\n" + source.replace('export function createCaseNavigation','function createCaseNavigation') + "\n  const caseNavigation=createCaseNavigation({studies,dialog,open:index=>openCase(index,null,true),close:(after,destination)=>closeCase(false,after,destination)});\n  dialog.addEventListener('close',");
