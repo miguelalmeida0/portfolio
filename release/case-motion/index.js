@@ -5,11 +5,11 @@ import {needle} from './needle.js';
 import {f24} from './f24.js';
 
 const scenes = {
-  Morrow: [morrow, 'From intent to a survey', 'An aim becomes editable questions, then a respondent preview.'],
-  'Second Voice': [secondVoice, 'A clearer way to say it', 'Compare a shorter rewrite with the original. The meaning stays yours.'],
-  Leu: [leu, 'A question, anchored to its source', 'Select a passage, explore a question, and return to the same place.'],
-  Needle: [needle, 'From a search to a closer look', 'An example search across the collection, followed by one work in detail.'],
-  F24: [f24, 'A failed save should not erase your work', 'Form values, request state, and view state stay separate. Try editing the demo title before a retry.']
+  Morrow: [morrow, 'From topic to survey', 'Start with a topic, edit the questions and see the respondent preview.'],
+  'Second Voice': [secondVoice, 'Compare two versions', 'Read a shorter rewrite beside the original and choose what to keep.'],
+  Leu: [leu, 'Back to the original passage', 'Select a passage, work through a question and return to the text.'],
+  Needle: [needle, 'From search to artwork', 'Search the collection and open one artwork to see its details.'],
+  F24: [f24, 'A failed save should not erase your work', 'Edit the example title, replay a failed save and retry. The form keeps what you typed.']
 };
 const dialog = document.getElementById('cs');
 const content = document.getElementById('csIn');

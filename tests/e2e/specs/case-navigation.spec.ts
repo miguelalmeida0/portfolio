@@ -45,6 +45,18 @@ for(const slug of ['morrow','second-voice','leu','needle','f24']) {
  test(`direct ${slug} URL reloads and returns to relevant section`,async({page})=>{
   const response=await page.goto('/case/'+slug);expect(response?.status()).toBe(200);
   await opened(page,slug);await page.reload();await opened(page,slug);
+  const metadata=page.locator('.cs-meta');
+  await expect(metadata.locator('dt').filter({hasText:/^Tech stack$/})).toHaveCount(1);
+  await expect(metadata.locator('dt').filter({hasText:/^Stage$/})).toHaveCount(1);
+  const stackByCase:Record<string,string>={morrow:'Groq','second-voice':'Next.js',leu:'SwiftUI',needle:'Web Workers',f24:'TypeScript'};
+  await expect(metadata.locator('dd').filter({hasText:stackByCase[slug]})).toHaveCount(1);
+  if(slug==='morrow'){
+    await expect(metadata.locator('dd').filter({hasText:/^Live application$/})).toHaveCount(1);
+    await expect(metadata).not.toContainText('Prototype');
+    await expect(metadata).toContainText('Survey creation and respondent previews');
+  }
+  if(slug==='second-voice')await expect(metadata).toContainText('Restricted live inference');
+  if(slug==='leu')await expect(metadata).toContainText('Live browser reader');
   await page.locator('#csBack').click();await home(page);
   await expect(page).toHaveURL(slug==='f24'?/\/#experience$/:/\/#work$/);
   await expect(page.locator(slug==='f24'?'#experience':'#panel-'+slug)).toBeInViewport();

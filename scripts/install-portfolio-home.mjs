@@ -1,6 +1,7 @@
 import {patchCaseNavigation, caseStudyDocument} from './patch-case-navigation.mjs';
 import { readFile, writeFile, mkdir, cp } from 'node:fs/promises';
 import { patchCaseStudyMotion } from './patch-case-study-motion.mjs';
+import { patchCaseStudyCopy } from './patch-case-study-copy.mjs';
 import { installSocialPreview } from './install-social-preview.mjs';
 import assert from 'node:assert/strict';
 import { patchHomeNav } from './patch-home-nav.mjs';
@@ -64,7 +65,7 @@ await mkdir(output + '/optical-preview', {recursive:true});
 /* Recover the approved mobile page without modifying the verified optical source.
    The extra assets are same-origin and allowed by the existing CSP. */
 assert.ok(opticalHtml.includes('<body class="ready mobile-index">'), 'Optical mobile index source has changed');
-const restoredHtml = patchCaseNavigation(patchCaseStudyMotion(opticalHtml
+const restoredHtml = patchCaseNavigation(patchCaseStudyMotion(patchCaseStudyCopy(opticalHtml)
   .replace('<body class="ready mobile-index">', '<body class="ready">')
   .replace('</head>', '<link rel="stylesheet" href="/optical-mobile-restoration.css"><script defer src="/optical-ola.js"></script></head>')), await readFile('release/case-navigation.js', 'utf8'));
 await cp('release/case-motion', output + '/case-motion', {recursive:true});
