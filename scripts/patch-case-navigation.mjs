@@ -3,6 +3,12 @@ import {createHash} from 'node:crypto';
 
 export function patchCaseNavigation(html, source) {
   if (html.includes('/* case-navigation-v1 */')) return html;
+  // Native focus/scroll restoration must not launch asynchronous smooth scrolling.
+  // In WebKit, the first case CTA can move under the pointer between down and up.
+  // Keep the existing case transition animation; only document scrolling is instant.
+  const smoothRoot = 'html{scroll-behavior:smooth}';
+  assert.equal(html.split(smoothRoot).length, 2, 'Expected one root scroll rule');
+  html = html.replace(smoothRoot, 'html{scroll-behavior:auto}');
   const match = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)]
     .find(([,attrs,body]) => !attrs.includes('application/json') && body.includes('function openCase('));
   assert.ok(match,'Expected the current Compact index case controller');
