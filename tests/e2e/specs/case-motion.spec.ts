@@ -62,10 +62,21 @@ test('reduced motion gives complete figures without playback',async({page}) => {
 });
 
 test('mobile figures stay inside the case study',async({page}) => {
+ // Five real history transitions share this test; allow each to settle independently.
+ test.setTimeout(90000);
  await page.setViewportSize({width:390,height:844});
  await page.goto('/');
  for(const [,slug] of cases) {
   await page.locator(`.cs-open[href="/case/${slug}/"]`).first().click();
+  await expect(page).toHaveURL(new RegExp(`/case/${slug}/test('mobile figures stay inside the case study',async({page}) => {
+ // Five real history transitions share this test; allow each to settle independently.
+ test.setTimeout(90000);
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/');
+ for(const [,slug] of cases) {
+  await page.locator(`.cs-open[href="/case/${slug}/"]`).first().click();
+),{timeout:10000});
+  await expect(page.locator('#cs')).toBeVisible({timeout:10000});
   await page.getByRole('slider',{name:'Animation progress'}).press('End');
   const bounds=await page.locator('.case-motion').evaluate(el => {
    const r=el.getBoundingClientRect();
@@ -75,6 +86,8 @@ test('mobile figures stay inside the case study',async({page}) => {
   expect(bounds.right).toBeLessThanOrEqual(bounds.width);
   expect(bounds.overflow).toBe(false);
   await page.getByRole('button',{name:'Close case study',exact:true}).click();
+  await expect(page.locator('#cs')).toBeHidden({timeout:10000});
+  await expect(page).not.toHaveURL(/\/case\//,{timeout:10000});
  }
 });
 
