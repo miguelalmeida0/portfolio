@@ -100,3 +100,28 @@ test('the Olá speaker uses a single accented word and keeps native audio access
   await expect(voice).toHaveClass(/ola-active/);
   await expect(page.locator('#olaVoiceStatus')).toContainText(/Miguel says olá|recording could not play/i);
 });
+
+test('cold portrait request is prioritized, compact and cacheable without JavaScript', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
+  try {
+    const page = await context.newPage();
+    const response = await page.goto(new URL('/', baseURL).href, { waitUntil: 'domcontentloaded' });
+    expect(response?.status()).toBe(200);
+    const html = await response!.text();
+    const portrait = page.locator('#photoImg');
+    const src = await portrait.getAttribute('src');
+    expect(src).toMatch(/^\/images\/embedded\/hero-[a-f0-9]{64}\.webp$/);
+    expect(html.indexOf('href="' + src + '"')).toBeLessThan(html.indexOf('<style>'));
+    await expect(page.locator('link[rel="preload"][as="image"][href="' + src + '"]')).toHaveAttribute('fetchpriority', 'high');
+    await expect(portrait).toHaveAttribute('loading', 'eager');
+    await expect(portrait).toHaveAttribute('fetchpriority', 'high');
+    await expect.poll(() => portrait.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth === 1486)).toBe(true);
+    const asset = await page.request.get(new URL(src!, baseURL).href);
+    expect(asset.status()).toBe(200);
+    expect(asset.headers()['content-type']).toContain('image/webp');
+    expect(asset.headers()['cache-control']).toContain('immutable');
+    expect((await asset.body()).length).toBeLessThan(976416);
+  } finally {
+    await context.close();
+  }
+});

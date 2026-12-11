@@ -65,6 +65,43 @@ async function externalizeEmbeddedAssets(output, html) {
   return compact;
 }
 
+
+export function prioritizeHeroPortrait(html, path, width, height) {
+  if (!/^\/images\/embedded\/hero-[a-f0-9]{64}\.webp$/.test(path)) throw new Error('Expected content-addressed WebP portrait');
+  if (!Number.isInteger(width) || width <= 0 || !Number.isInteger(height) || height <= 0) throw new Error('Invalid portrait dimensions');
+  const tag = /<img id="photoImg" src="[^"]+"[^>]*>/g;
+  const matches = [...html.matchAll(tag)];
+  if (matches.length !== 1) throw new Error('Expected exactly one optical hero image');
+  if (/\b(?:loading|fetchpriority|width|height)\s*=/.test(matches[0][0])) throw new Error('Portrait markup already has priority or dimensions');
+  const charset = '<meta charset="UTF-8">';
+  if (html.split(charset).length !== 2) throw new Error('Expected exactly one UTF-8 declaration');
+  const preload = `<link rel="preload" as="image" href="${path}" type="image/webp" fetchpriority="high">`;
+  return html.replace(charset, charset + '\n' + preload).replace(matches[0][0], matches[0][0].replace(/src="[^"]+"/, `src="${path}" loading="eager" fetchpriority="high" width="${width}" height="${height}"`));
+}
+
+export async function optimizeHeroPortrait(output, html) {
+  const match = html.match(/<img id="photoImg" src="(\/images\/embedded\/[a-f0-9]{64}\.png)"/);
+  assert.ok(match, 'Expected original content-addressed optical portrait');
+  const original = await readFile(join(output, match[1].slice(1)));
+  const metadata = await sharp(original).metadata();
+  const { width, height } = metadata;
+  assert.ok(width && height, 'Expected valid portrait dimensions');
+  // Keep the entire approved composite at its original resolution. The CSS
+  // crop and the interactive lens both depend on that exact image geometry.
+  const optimized = await sharp(original)
+    .webp({ quality: 90, alphaQuality: 100, effort: 6 })
+    .toBuffer();
+  assert.ok(optimized.length < original.length / 2, 'Hero WebP must reduce the original transfer by at least 50%');
+  const outputMetadata = await sharp(optimized).metadata();
+  assert.equal(outputMetadata.width, width);
+  assert.equal(outputMetadata.height, height);
+  const name = 'hero-' + createHash('sha256').update(optimized).digest('hex') + '.webp';
+  const path = '/images/embedded/' + name;
+  await writeFile(join(output, path.slice(1)), optimized);
+  console.log('Optical hero portrait: ' + original.length + ' → ' + optimized.length + ' bytes (' + width + '×' + height + ')');
+  return { html: prioritizeHeroPortrait(html, path, width, height), path };
+}
+
 export async function installSocialPreview(output) {
   // Build from the *current portfolio hero photograph*, not an unrelated
   // historical portrait. The approved optical index includes this exact image.
@@ -118,6 +155,11 @@ export async function installSocialPreview(output) {
   await mkdir(join(output, 'images'), { recursive: true });
   await writeFile(join(output, 'images', 'portfolio-social-hero-v2.jpg'), preview);
 
-  await writeFile(homePath, injectSocialMetadata(lightweight));
+  const hero = await optimizeHeroPortrait(output, lightweight);
+  await writeFile(homePath, injectSocialMetadata(hero.html));
+  // The filename is derived from the encoded bytes, so it is safe to cache
+  // across releases. HTML still revalidates and points at the current file.
+  await writeFile(join(output, '_headers'), (await readFile(join(output, '_headers'), 'utf8'))
+    + '\n' + hero.path + '\n  Cache-Control: public, max-age=31536000, immutable\n');
   console.log('LinkedIn-compatible Open Graph preview installed.');
 }
