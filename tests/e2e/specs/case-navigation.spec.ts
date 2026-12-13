@@ -1,6 +1,21 @@
 import {test,expect,type Page} from '@playwright/test';
 
 const caseLink = (page: Page, slug: string) => page.locator(`.cap-cs[href="/case/${slug}/"]`);
+async function openFromProject(page: Page, slug: string) {
+  const link = caseLink(page, slug);
+  // WebKit can re-center a link while Playwright prepares a click. Record
+  // the scroll position at pointer-down before the app handles the navigation.
+  await link.evaluate(element => {
+    element.addEventListener('pointerdown', () => {
+      element.setAttribute('data-test-origin-y', String(window.scrollY));
+    }, {once: true});
+  });
+  await link.click();
+  const y = Number(await link.getAttribute('data-test-origin-y'));
+  expect(y).toBeGreaterThan(300);
+  await opened(page, slug);
+  return {link, y};
+}
 async function opened(page: Page, slug: string) {
   await expect(page).toHaveURL(new RegExp('/case/'+slug+'/$'));
   await expect(page.locator('#cs')).toBeVisible();
@@ -15,10 +30,7 @@ for (const width of [1440,390]) {
  test(`browser history and UI return preserve project position at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:900});
   await page.goto('/');
-  const link=caseLink(page,'needle');
-  await link.scrollIntoViewIfNeeded();
-  const y=await page.evaluate(()=>scrollY);
-  await link.click(); await opened(page,'needle');
+  const {link,y}=await openFromProject(page,'needle');
   await page.goBack(); await home(page);
   expect(Math.abs(await page.evaluate(()=>scrollY)-y)).toBeLessThan(4);
   await page.goForward(); await opened(page,'needle');
@@ -31,9 +43,7 @@ for (const width of [1440,390]) {
 }
 test('next-case history returns to its original project',async({page})=>{
  await page.goto('/');
- const link=caseLink(page,'morrow');await link.scrollIntoViewIfNeeded();
- const y=await page.evaluate(()=>scrollY);
- await link.click();await opened(page,'morrow');
+ const {y}=await openFromProject(page,'morrow');
  await page.locator('#csNext').click();await opened(page,'second-voice');
  await expect(page.locator('#csTitle')).toContainText('Second Voice');
  await page.goBack();await opened(page,'morrow');
