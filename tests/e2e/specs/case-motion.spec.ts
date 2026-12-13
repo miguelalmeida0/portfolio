@@ -68,14 +68,7 @@ test('mobile figures stay inside the case study',async({page}) => {
  await page.goto('/');
  for(const [,slug] of cases) {
   await page.locator(`.cs-open[href="/case/${slug}/"]`).first().click();
-  await expect(page).toHaveURL(new RegExp(`/case/${slug}/test('mobile figures stay inside the case study',async({page}) => {
- // Five real history transitions share this test; allow each to settle independently.
- test.setTimeout(90000);
- await page.setViewportSize({width:390,height:844});
- await page.goto('/');
- for(const [,slug] of cases) {
-  await page.locator(`.cs-open[href="/case/${slug}/"]`).first().click();
-),{timeout:10000});
+  await expect(page).toHaveURL(url => url.pathname === `/case/${slug}/`,{timeout:10000});
   await expect(page.locator('#cs')).toBeVisible({timeout:10000});
   await page.getByRole('slider',{name:'Animation progress'}).press('End');
   const bounds=await page.locator('.case-motion').evaluate(el => {
