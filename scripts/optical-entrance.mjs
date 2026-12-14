@@ -24,13 +24,17 @@ const entry = `(() => {
 
 const styles = `
 @media (prefers-reduced-motion: no-preference) {
+  /* Keep the portrait visible from first paint, even if a cached image
+     arrives before the first compositor frame. */
+  @keyframes hero-portrait { from { opacity: .12 } to { opacity: 1 } }
   @keyframes hero-fade { from { opacity: 0 } to { opacity: 1 } }
   @keyframes hero-rise {
     from { opacity: 0; transform: translateY(4px) }
     to { opacity: 1; transform: translateY(0) }
   }
+  .hero-enter:not(.portrait-ready) #photoImg { opacity: .12 }
   .hero-enter.portrait-ready #photoImg {
-    animation: hero-fade 420ms cubic-bezier(.22, .61, .36, 1) backwards;
+    animation: hero-portrait 420ms cubic-bezier(.22, .61, .36, 1) backwards;
   }
   .hero-enter #headline {
     animation: hero-rise 320ms cubic-bezier(.2, .75, .3, 1) backwards;
