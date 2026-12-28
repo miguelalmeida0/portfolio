@@ -3,6 +3,7 @@ import {patchCaseNavigation, caseStudyDocument} from './patch-case-navigation.mj
 import { readFile, writeFile, mkdir, cp } from 'node:fs/promises';
 import { patchCaseStudyMotion } from './patch-case-study-motion.mjs';
 import { patchCaseStudyCopy } from './patch-case-study-copy.mjs';
+import { applyPortfolioSections } from './portfolio-sections.mjs';
 import { installSocialPreview } from './install-social-preview.mjs';
 import assert from 'node:assert/strict';
 import { patchHomeNav } from './patch-home-nav.mjs';
@@ -101,7 +102,8 @@ console.log('Promoted optical homepage; existing CV and case-study routes preser
 await installSocialPreview(output);
 
 // Share the compact asset references; deep links must never fall through to the older app.
-const compactHome = await readFile(output + '/index.html', 'utf8');
+const compactHome = applyPortfolioSections(await readFile(output + '/index.html', 'utf8'));
+await writeFile(output + '/index.html', compactHome);
 for (const [id, shortName] of Object.entries({morrow:'Morrow','second-voice':'Second Voice',leu:'Leu',needle:'Needle',f24:'F24'})) {
   await mkdir(output + '/case/' + id, {recursive:true});
   await writeFile(output + '/case/' + id + '/index.html', caseStudyDocument(compactHome,{id,shortName}));

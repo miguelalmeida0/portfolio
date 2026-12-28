@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import works from './needle-artworks.json' with { type: 'json' };
+
+const gallery = '/projects/needle/gallery';
+const met = 'https://www.metmuseum.org/art/collection/search/';
+const caption = ([, title, artist, date]) => `${title} · ${artist}, ${date}`;
+const [first] = works;
+
+function thumbnail(work, index) {
+  const [id] = work;
+  return `<button type="button" aria-pressed="${index === 0}" aria-label="Show ${caption(work)}" data-object="${id}">
+    <img src="${gallery}/${id}.webp" alt="" loading="lazy" decoding="async">
+  </button>`;
+}
+
+const needle = `<div class="needle-intro">
+  <h3>Needle</h3>
+  <p>I designed and built a search engine for 10,000 works from The Met. Start with what you remember, even if you’ve forgotten the title.</p>
+</div>
+<a class="needle-feature" href="${met}${first[0]}" target="_blank" rel="noopener">
+  <span class="frame"><img src="${gallery}/${first[0]}.webp" alt="" loading="lazy" decoding="async"></span>
+  <span class="needle-caption"><span aria-live="polite" aria-atomic="true">${caption(first)}</span>
+    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+  </span>
+</a>
+<div class="needle-browser">
+  <p id="needle-count">${works.length} works from the lens</p>
+  <div class="needle-strip" role="group" aria-labelledby="needle-count">
+    ${works.map(thumbnail).join('\n    ')}
+  </div>
+</div>`;
+
+const about = `<section id="about" aria-label="About Miguel">
+  <div class="aviation">
+    <img src="/images/aviation-wing.webp" width="531" height="396" alt="An aircraft wing above the clouds" loading="lazy" decoding="async">
+    <div>
+      <h2>I’m Miguel, a Portuguese engineer in Berlin. Before software, I worked in aviation.</h2>
+      <p>I still think about what people need to see when something goes wrong. At F24, that question became part of my job.</p>
+    </div>
+  </div>
+</section>`;
+
+export function applyPortfolioSections(html) {
+  // Retain the original card, responsive controls and both project actions.
+  const content = /(<article class="card" id="p-needle"[^>]*>[^]*?<div class="project-panel-inner">)[^]*?(<div class="project-actions">[^]*?<\/div>)<\/div><\/div><\/div><\/article>/;
+  const bio = /<section id="about">[^]*?<\/section>/;
+  assert.match(html, content);
+  assert.match(html, bio);
+  return html
+    .replace(content, (_, start, actions) => start + needle + actions + '</div></div></article>')
+    .replace(bio, about)
+    .replace('</head>', `<link rel="stylesheet" href="/projects/needle/portfolio-sections.css"><script defer src="${gallery}/select.js"></script></head>`);
+}

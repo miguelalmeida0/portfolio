@@ -125,3 +125,27 @@ test('cold portrait request is prioritized, compact and cacheable without JavaSc
     await context.close();
   }
 });
+
+test('Needle art selection and the aviation introduction work on a phone', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(preview,{waitUntil:'domcontentloaded'});
+  const needle = page.locator('#p-needle');
+  const works = needle.getByRole('button', {name:/^Show /});
+  await expect(works).toHaveCount(15);
+  const featured = needle.locator('.needle-feature');
+  await expect(featured).toContainText('Flora · Rembrandt, ca. 1654');
+  await expect(featured).toHaveAttribute('href', /437398$/);
+  await works.nth(1).click();
+  await expect(featured).toHaveAttribute('href', /11325$/);
+  await expect(works.nth(1)).toHaveAttribute('aria-pressed','true');
+  await works.nth(1).press('End');
+  await expect(featured).toHaveAttribute('href', /437471$/);
+  await expect(works.last()).toBeFocused();
+  await expect(needle.locator('.cs-open')).toHaveAttribute('href','/case/needle/');
+  await expect(needle.locator('.open-project')).toHaveAttribute('href','https://needle.miguelalmeida.xyz/');
+  const about = page.locator('#about');
+  await expect(about).toContainText('Before software, I worked in aviation.');
+  await about.scrollIntoViewIfNeeded();
+  await expect.poll(() => about.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});

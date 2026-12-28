@@ -18,6 +18,9 @@ export function patchCaseNavigation(html, source) {
     assert.equal(script.split(before).length,2,'Case navigation source changed: '+before.slice(0,75));
     script = script.replace(before,after);
   };
+  // The inline gallery owns its frame. Keep the optical portal and case media intact.
+  const mountCard = "    const frame=$('.frame',card),link=$('.media-link',frame);";
+  replace(mountCard, "    if(card.querySelector('.needle-feature'))return;\n" + mountCard);
   replace("    dialog.classList.toggle('instant',instant);const revision=++caseRevision;casePhase='opening';", "    if(!caseNavigation.enter(index,trigger))return false;\n    dialog.classList.toggle('instant',instant);const revision=++caseRevision;casePhase='opening';");
   // Focus the dialog immediately; a delayed focus can interrupt an edit in WebKit.
   replace("    if(!dialog.open)dialog.showModal();dialog.classList.add('open');body.style.overflow='hidden';void dialog.offsetWidth;", "    if(!dialog.open)dialog.showModal();dialog.classList.add('open');body.style.overflow='hidden';$('#csClose').focus({preventScroll:true});void dialog.offsetWidth;");
