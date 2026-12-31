@@ -43,7 +43,9 @@ test('mobile restores the full portrait and visible project previews under the h
   expect(await page.locator('#photoImg').evaluate((img) => getComputedStyle(img).objectFit)).toBe('fill');
   const hero=await page.locator('#hero').boundingBox();
   const work=await page.locator('#work').boundingBox();
-  expect(work!.y-(hero!.y+hero!.height)).toBeLessThan(45);
+  const xp = await page.locator('#experience').boundingBox();
+  expect(xp!.y).toBeCloseTo(hero!.y + hero!.height, 0);
+  expect(work!.y).toBeCloseTo(xp!.y + xp!.height, 0);
   await expect(page.locator('#work .card')).toHaveCount(4);
   await expect(page.locator('#work .project-toggle')).toHaveCount(4);
   for (const toggle of await page.locator('#work .project-toggle').all()) await expect(toggle).toBeHidden();
@@ -134,18 +136,49 @@ test('Needle art selection and the aviation introduction work on a phone', async
   await expect(works).toHaveCount(15);
   const featured = needle.locator('.needle-feature');
   await expect(featured).toContainText('Flora · Rembrandt, ca. 1654');
-  await expect(featured).toHaveAttribute('href', /437398$/);
+  await expect(featured.locator('img')).toHaveAttribute('src', /437398\.webp$/);
+  await expect(featured).toHaveAttribute('href', '/case/needle/');
   await works.nth(1).click();
-  await expect(featured).toHaveAttribute('href', /11325$/);
+  await expect(featured.locator('img')).toHaveAttribute('src', /11325\.webp$/);
+  await expect(featured).toHaveAttribute('href', '/case/needle/');
   await expect(works.nth(1)).toHaveAttribute('aria-pressed','true');
   await works.nth(1).press('End');
-  await expect(featured).toHaveAttribute('href', /437471$/);
+  await expect(featured.locator('img')).toHaveAttribute('src', /437471\.webp$/);
+  await expect(featured).toHaveAttribute('href', '/case/needle/');
   await expect(works.last()).toBeFocused();
-  await expect(needle.locator('.cs-open')).toHaveAttribute('href','/case/needle/');
+  await expect(needle.locator('.cap-cs')).toHaveAttribute('href','/case/needle/');
   await expect(needle.locator('.open-project')).toHaveAttribute('href','https://needle.miguelalmeida.xyz/');
+  await featured.locator('img').click();
+  await expect(page.locator('#csTitle')).toHaveText('Needle');
+  await expect(page.locator('#csClose')).toHaveCSS('outline-style','none');
+  await page.locator('#csClose').click();
+  await expect(page.locator('#cs')).toBeHidden();
   const about = page.locator('#about');
   await expect(about).toContainText('Before software, I worked in aviation.');
   await about.scrollIntoViewIfNeeded();
   await expect.poll(() => about.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
+
+for (const width of [390, 1440]) {
+  test('F24 impact and consistent project type at ' + width, async ({page}) => {
+    await page.setViewportSize({width, height: 844});
+    await page.goto(preview);
+    await expect(page.locator('#xpPh')).toContainText('4 requests');
+    await expect(page.locator('#xpPh')).toContainText('1 request');
+    await expect(page.locator('#experience')).toContainText('13 languages');
+    for (const tag of ['b', 'p']) {
+      const styles = await page.locator('#work .cap > ' + tag).evaluateAll(nodes =>
+        nodes.map(node => {
+          const s = getComputedStyle(node);
+          return [s.fontFamily, s.fontSize, s.fontWeight, s.lineHeight, s.letterSpacing];
+        }));
+      expect(styles).toHaveLength(4);
+      for (const style of styles) expect(style).toEqual(styles[0]);
+    }
+    await page.locator('#xpPh').click();
+    await expect(page.locator('#csTitle')).toHaveText('F24');
+    await expect(page.locator('#csVis .f24-flow')).toBeVisible();
+    expect(await page.locator('#csVis').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  });
+}
