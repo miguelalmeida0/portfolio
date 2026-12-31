@@ -2,7 +2,7 @@
 export function createCaseNavigation({studies, dialog, open, close, win = window}) {
   const doc = win.document;
   const key = 'portfolioCaseNavigation';
-  const homeTitle = 'Miguel Almeida · Compact index';
+  const homeTitle = 'Miguel Almeida, Product Engineer';
   let applying = false, pendingReturn = null, epoch = 0, lastOrigin = null;
   let previousRestoration = null, finishHome = null;
   const marker = () => win.history.state?.[key]?.version === 1 ? win.history.state[key] : null;

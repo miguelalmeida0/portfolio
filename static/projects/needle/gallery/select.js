@@ -12,7 +12,6 @@
     strip.querySelector('[aria-pressed="true"]').setAttribute('aria-pressed', 'false');
     button.setAttribute('aria-pressed', 'true');
     image.src = button.querySelector('img').src;
-    featured.href = new URL(button.dataset.object, featured.href).href;
     caption.textContent = button.getAttribute('aria-label').slice('Show '.length);
     button.scrollIntoView({block: 'nearest', inline: 'nearest'});
   }

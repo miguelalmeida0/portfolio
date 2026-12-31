@@ -74,12 +74,11 @@
   cursor: pointer;
   scroll-snap-align: start;
 }
-#panel-needle .needle-strip button[aria-pressed=true] {
-  box-shadow: 0 3px var(--red);
+#panel-needle .needle-strip button[aria-pressed=false]:not(:hover):not(:focus-visible) img {
+  opacity: .68;
 }
-#panel-needle .needle-strip button:focus-visible {
-  outline: 3px solid white;
-  outline-offset: -5px;
+#panel-needle .needle-strip button:focus-visible img {
+  transform: scale(.85);
 }
 #about:has(.aviation) { padding-block: 0; }
 #about .aviation {
@@ -114,3 +113,40 @@
   #about .aviation h2 { font-size: clamp(29px, 7vw, 42px); }
   #about .aviation p { font-size: 19px; margin-top: 18px; }
 }
+
+/* Override the embedded release styles on the homepage and all five cases. */
+body :is(a, button, input, textarea, select, [tabindex], [role=radio]):focus,
+body .project-cartridge[aria-pressed=true],
+body .project-cartridge:focus-visible .cart-label {
+  outline: none !important;
+  box-shadow: none !important;
+}
+body :is(a, button, input, textarea, select, [tabindex]):focus-visible {
+  text-decoration: underline !important;
+  text-underline-offset: .22em;
+  text-decoration-thickness: .13em !important;
+}
+body :is(input, textarea, .burger, .case-motion button):focus-visible {
+  background-color: #ffe2cc !important;
+  color: #201d1a !important;
+}
+body .sound-consent button {
+  border: 0;
+}
+body .sound-consent button[aria-pressed=true] {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+body :is(.media-link, .xp-ph, .project-cartridge):focus-visible {
+  backdrop-filter: brightness(.7);
+  filter: brightness(.74);
+}
+#panel-needle .needle-feature:focus-visible .needle-caption {
+  color: var(--ink);
+  font-weight: 600;
+}
+#csClose:focus-visible {
+  color: var(--red-text);
+  text-decoration: none !important;
+}
+#csClose:focus-visible svg { stroke-width: 3; }
