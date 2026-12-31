@@ -3,10 +3,7 @@ const caseCopy = {
   "f24": {
     "summary": "F24 is a European leader in crisis management and emergency notification. More than 5,500 customers worldwide use its software.",
     "ownership": "I led frontend development for F24’s first AI product. I connected the editor to AI writing tools, built the message preview and shipped writing assistance in 13 languages.",
-    "kind": "Crisis management and emergency notification",
-    "heading": "Engineering for a live incident",
     "caption": "I reduced the API calls needed to load alert recipients from four to one. That’s 75% fewer requests per load.",
-    "alt": "Four recipient requests reduced to one.",
     "sections": [
       [
         "Keeping the operator in control",
@@ -37,6 +34,10 @@ const caseCopy = {
       [
         "Tech stack",
         "React, TypeScript, Svelte, Playwright"
+      ],
+      [
+        "Stage",
+        "Enterprise production software"
       ]
     ],
     "end": "I can walk you through the React migration, the message editor and the failure cases we tested."
