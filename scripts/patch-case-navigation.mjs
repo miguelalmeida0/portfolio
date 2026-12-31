@@ -16,7 +16,7 @@ export function patchCaseNavigation(html, source) {
   let script = original;
   const replace = (before,after) => {
     assert.equal(script.split(before).length,2,'Case navigation source changed: '+before.slice(0,75));
-    script = script.replace(before,after);
+    script = script.replace(before, () => after);
   };
   // The inline gallery owns its frame. Keep the optical portal and case media intact.
   const mountCard = "    const frame=$('.frame',card),link=$('.media-link',frame);";
@@ -52,6 +52,7 @@ export function patchCaseNavigation(html, source) {
   html = html.replace('id="csHome" href="#top"', 'id="csHome" href="/#work"');
   html = html.replace(/href="#case\/(morrow|second-voice|leu|needle|f24)"/g,'href="/case/$1/"');
   const hash = value => createHash('sha256').update(value).digest('base64');
+  assert.ok(script.includes("$$('.card').forEach(card=>"), "Expected the full card collection");
   const previousHash = 'sha256-' + hash(original);
   assert.ok(html.includes(previousHash),'Original case script must be covered by CSP');
   return html.replaceAll(previousHash,'sha256-' + hash(script));
