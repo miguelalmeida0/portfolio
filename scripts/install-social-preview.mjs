@@ -6,7 +6,7 @@ import sharp from 'sharp';
 
 const origin = 'https://miguelalmeida.is-a.dev';
 const image = origin + '/images/portfolio-social-hero-v2.jpg';
-const title = 'Miguel Almeida — Frontend & Product Engineer';
+const title = 'Miguel Almeida — Product Engineer';
 const description = 'Explore Morrow, Second Voice, Leu and Needle: four interactive projects by Miguel Almeida, a frontend and product engineer based in Berlin.';
 
 const socialTags = [
@@ -21,7 +21,7 @@ const socialTags = [
   '<meta property="og:image:type" content="image/jpeg">',
   '<meta property="og:image:width" content="1200">',
   '<meta property="og:image:height" content="630">',
-  '<meta property="og:image:alt" content="Miguel Almeida — Frontend and Product Engineer portfolio">',
+  '<meta property="og:image:alt" content="Miguel Almeida — Product Engineer portfolio">',
   '<meta name="twitter:card" content="summary_large_image">',
   '<meta name="twitter:title" content="' + title + '">',
   '<meta name="twitter:description" content="' + description + '">',
@@ -135,7 +135,7 @@ export async function installSocialPreview(output) {
     '<text x="620" y="266">teams rely on when</text>',
     '<text x="620" y="342">seconds matter.</text>',
     '</g>',
-    '<text x="620" y="435" fill="#4a4743" font-family="Arial,sans-serif" font-size="26">Frontend &amp; Product Engineer · Berlin</text>',
+    '<text x="620" y="435" fill="#4a4743" font-family="Arial,sans-serif" font-size="26">Product Engineer · Berlin</text>',
     '<text x="620" y="478" fill="#4a4743" font-family="Arial,sans-serif" font-size="22">6+ years of experience</text>',
     '<path d="M 620 530 H 1160" stroke="#c9c4bc" stroke-width="1"/>',
     '<path d="M 620 548 H 653" stroke="#c93a26" stroke-width="4"/>',

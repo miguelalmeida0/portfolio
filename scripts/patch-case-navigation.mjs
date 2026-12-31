@@ -20,7 +20,23 @@ export function patchCaseNavigation(html, source) {
   };
   // The inline gallery owns its frame. Keep the optical portal and case media intact.
   const mountCard = "    const frame=$('.frame',card),link=$('.media-link',frame);";
-  replace(mountCard, "    if(card.querySelector('.needle-feature'))return;\n" + mountCard);
+  // Cards can move independently of the lens layers and case-study data.
+  replace("$$('.card').forEach((card,index)=>{", "$$('.card').forEach(card=>{");
+  replace(mountCard, `    if(card.querySelector('.needle-feature'))return;
+    const index=projects.findIndex(project=>'p-'+project.id===card.id);
+    ` + mountCard.trimStart());
+  replace("$('.frame',$$('.card')[index-1])", "$('#p-'+studies[index].id+' .frame')");
+  replace("'aria-label','Change focus'", "'aria-label','Preview a project'");
+  replace('focusChoices:[{name:"Opening"}', 'focusChoices:[{name:"Portrait"}');
+
+  // Only an explicit press of the sound control should open the dialog.
+  replace("remembered=false,promptSeen=false,", "");
+  replace("try{remembered=localStorage.getItem('ma-sound-choice-v2')==='1'}catch(_){}", "");
+  replace("remembered=true;", "");
+  replace("try{localStorage.setItem('ma-sound-choice-v2','1')}catch(_){}", "");
+  replace("promptSeen=true;", "");
+  replace("let previousOn=false;try{previousOn=localStorage.getItem('ma-sound')==='1'}catch(_){}", "");
+  replace("if(!remembered||previousOn)life.later(()=>{if(!promptSeen&&!sfx.enabled)showConsent()},900);", "");
   replace("    dialog.classList.toggle('instant',instant);const revision=++caseRevision;casePhase='opening';", "    if(!caseNavigation.enter(index,trigger))return false;\n    dialog.classList.toggle('instant',instant);const revision=++caseRevision;casePhase='opening';");
   // Focus the dialog immediately; a delayed focus can interrupt an edit in WebKit.
   replace("    if(!dialog.open)dialog.showModal();dialog.classList.add('open');body.style.overflow='hidden';void dialog.offsetWidth;", "    if(!dialog.open)dialog.showModal();dialog.classList.add('open');body.style.overflow='hidden';$('#csClose').focus({preventScroll:true});void dialog.offsetWidth;");
@@ -49,4 +65,17 @@ export function caseStudyDocument(html, study) {
     .replace(/(<link rel="canonical" href=")[^"]+/, '$1'+url)
     .replace(/(<meta property="og:url" content=")[^"]+/, '$1'+url)
     .replace(/(<meta property="og:title" content=")[^"]+/, '$1'+title);
+}
+
+export function prioritizeExperience(html) {
+  const sections = /(<section id="work"[^]*?<\/section>)\s*(<section id="experience"[^]*?<\/section>)/;
+  const cards = /(<article class="card" id="p-morrow"[^]*?)(<article class="card" id="p-needle"[^]*?<\/article>)/;
+  assert.match(html, sections);
+  assert.match(html, cards);
+  return html.replace(sections, '$2\n  $1')
+    .replace(cards, '$2\n      $1')
+    .replace('<title>Miguel Almeida · Compact index</title>', '<title>Miguel Almeida, Product Engineer</title>')
+    .replace('Frontend &amp; Product Engineer · Berlin', 'Product Engineer · Berlin')
+    .replace('<span class="dlabel">Change focus</span>', '')
+    .replace('class="act">Opening</button>', 'class="act">Portrait</button>');
 }
