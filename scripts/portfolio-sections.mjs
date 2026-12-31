@@ -12,8 +12,8 @@ function thumbnail(work, index) {
   </button>`;
 }
 
-const needle = caseIndex => `<div class="needle-intro">
-  <h3>Needle</h3>
+const needle = caseIndex => `<div class="needle-intro cap">
+  <b role="heading" aria-level="3">Needle</b><small>Art discovery</small>
   <p>I designed and built a search engine for 10,000 works from The Met. Start with what you remember, even if you’ve forgotten the title.</p>
 </div>
 <a class="needle-feature cs-open" data-case="${caseIndex}" href="/case/needle/" aria-label="Open the Needle case study">
@@ -52,5 +52,5 @@ export function applyPortfolioSections(html) {
       return start + needle(match[1]) + actions + '</div></div></article>';
     })
     .replace(bio, about)
-    .replace('</head>', `<link rel="stylesheet" href="/projects/needle/portfolio-sections.css?v=2"><script defer src="${gallery}/select.js?v=2"></script></head>`);
+    .replace('</head>', `<link rel="stylesheet" href="/projects/f24/experience.css"><link rel="stylesheet" href="/projects/needle/portfolio-sections.css?v=3"><script defer src="${gallery}/select.js?v=2"></script></head>`);
 }

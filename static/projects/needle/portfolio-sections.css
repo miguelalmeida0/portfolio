@@ -4,14 +4,14 @@
 #panel-needle .project-panel-inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  letter-spacing: -.036em;
+
 }
-#panel-needle h3, #about .aviation h2 {
+#about .aviation h2 {
   margin: 0;
   font: 500 56px/1.04 var(--display);
   letter-spacing: -.066em;
 }
-#panel-needle .needle-intro p, #about .aviation p {
+#about .aviation p {
   margin: 18px 0 0;
   font-size: 19px;
   line-height: 1.35;
@@ -104,8 +104,7 @@
     margin: 0;
   }
   #work #p-needle .needle-feature .frame { aspect-ratio: .79; }
-  #panel-needle h3 { font-size: clamp(42px, 4vw, 72px); }
-  #panel-needle .needle-intro p { font-size: clamp(16px, 1.28vw, 24px); }
+  #panel-needle .needle-intro { margin-top: 0; }
   #panel-needle .project-actions { grid-column: 2; gap: 12px; }
 }
 @media (max-width: 760px) {

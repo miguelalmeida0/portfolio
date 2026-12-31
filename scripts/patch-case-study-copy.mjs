@@ -1,33 +1,45 @@
 /** Editorial overrides for the immutable optical release. Only case-study prose and metadata change. */
 const caseCopy = {
   "f24": {
-    "summary": "Enterprise software used by hundreds of companies.",
-    "ownership": "I built the original Svelte frontend, continued development in React and led frontend work on F24’s first AI product.",
+    "summary": "F24 is a European leader in crisis management and emergency notification. More than 5,500 customers worldwide use its software.",
+    "ownership": "I led frontend development for F24’s first AI product. I connected the editor to AI writing tools, built the message preview and shipped writing assistance in 13 languages.",
+    "kind": "Crisis management and emergency notification",
+    "heading": "Engineering for a live incident",
+    "caption": "I reduced the API calls needed to load alert recipients from four to one. That’s 75% fewer requests per load.",
+    "alt": "Four recipient requests reduced to one.",
     "sections": [
       [
-        "Working across the platform",
-        "I worked with product, design, backend and QA on frontend architecture, reusable components, rule builders, dry-run previews, search and pagination."
+        "Keeping the operator in control",
+        "An AI suggestion is a draft. I gave operators a preview so they could check the wording before using it in an emergency alert."
       ],
       [
-        "Saving without losing edits",
-        "I kept form values separate from the request and view state. When a save fails, the form keeps its data so the operator can try again without starting over."
+        "Loading recipients in one request",
+        "I built the original frontend in Svelte and continued its development in React. During the migration, I cut the requests needed to load the recipient list from four to one."
+      ],
+      [
+        "Protecting the latest edit",
+        "If an operator changes an alert while a request is in flight, the response can arrive with older text. I kept the draft separate from the request state so late responses could no longer replace newer edits. A failed save also leaves the draft intact for a retry."
+      ],
+      [
+        "Preventing regressions",
+        "I expanded the identity administration regression suite from 3 to 30 test files. I also worked with QA on end-to-end checks for frontend releases."
       ]
     ],
     "meta": [
       [
-        "Since",
-        "2022"
+        "Role",
+        "Software Engineer, Frontend & Product Systems"
+      ],
+      [
+        "Based in",
+        "Berlin, since 2022"
       ],
       [
         "Tech stack",
-        "Svelte, React, TypeScript, Playwright"
-      ],
-      [
-        "Stage",
-        "Enterprise production software"
+        "React, TypeScript, Svelte, Playwright"
       ]
     ],
-    "end": "This work has no public demo. I can walk through my contribution without exposing customer data or internal source code."
+    "end": "I can walk you through the React migration, the message editor and the failure cases we tested."
   },
   "morrow": {
     "summary": "Turn a research topic into a survey you can edit and share as a preview.",

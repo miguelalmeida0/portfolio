@@ -1,0 +1,74 @@
+#xp .xp-title {
+  font-size: clamp(72px, 8vw, 130px);
+  line-height: 1;
+  margin-top: 12px;
+}
+#xp .xp-tags { margin-top: 10px; }
+.xp-context, .xp-detail {
+  font-size: clamp(15px, 1.18vw, 18px);
+  line-height: 1.55;
+  max-width: 52ch;
+  margin-top: 18px;
+}
+.xp-impact {
+  font: 400 clamp(22px, 2vw, 32px)/1.26 var(--display);
+  letter-spacing: -.03em;
+  max-width: 32ch;
+  margin-top: 24px;
+}
+#xp .xp-act { margin-top: 24px; }
+#xp .xp-fig { min-width: 0; }
+#xp .xp-ph, #cs .cs-vis.ph {
+  aspect-ratio: auto;
+  border-radius: 0;
+  clip-path: none;
+  text-decoration: none;
+}
+.f24-flow {
+  display: block;
+  background: #10243b;
+  color: #f7f5ef;
+  padding: 6.5%;
+  container-type: inline-size;
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+}
+.f24-mast, .f24-counts {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.f24-mast strong {
+  font-size: clamp(32px, 12cqw, 88px);
+  font-weight: 500;
+  letter-spacing: -.065em;
+  line-height: 1;
+}
+.f24-mast span {
+  font-size: clamp(11px, 3.8cqw, 22px);
+  line-height: 1.3;
+  text-align: right;
+}
+.f24-task {
+  display: block;
+  font-size: clamp(16px, 5.6cqw, 38px);
+  margin: 15% 0 7%;
+}
+.f24-flow svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: #adc8e3;
+}
+.f24-counts {
+  margin-top: 6%;
+  font-size: clamp(15px, 5cqw, 32px);
+}
+.f24-counts span:last-child { color: #ff977b; }
+#xp .xp-fig figcaption { line-height: 1.45; }
+@media (max-width: 900px) {
+  #xp { gap: 28px; }
+  #xp .xp-fig { max-width: 620px; }
+}

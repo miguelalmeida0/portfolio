@@ -1,3 +1,4 @@
+import { f24Experience } from './f24-experience.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 
@@ -18,6 +19,12 @@ export function patchCaseNavigation(html, source) {
     assert.equal(script.split(before).length,2,'Case navigation source changed: '+before.slice(0,75));
     script = script.replace(before, () => after);
   };
+  // The case view reuses the same accessible diagram as the experience section.
+  const oldVisual = script.match(/<span class="xp-in"><img src="[^\n]+?hackathon"><\/span>/);
+  assert.ok(oldVisual);
+  replace(oldVisual[0], "' + $('#xpPh').innerHTML + '");
+  replace("c.project===null?'F24 hackathon.':c.caption", "c.caption");
+  replace("const r=$('#xpLine').getBoundingClientRect();$('#xpLine').style.setProperty('--tp',String(clamp((innerHeight-r.top)/innerHeight,0,1)));", "");
   // The inline gallery owns its frame. Keep the optical portal and case media intact.
   const mountCard = "    const frame=$('.frame',card),link=$('.media-link',frame);";
   // Cards can move independently of the lens layers and case-study data.
@@ -73,7 +80,7 @@ export function prioritizeExperience(html) {
   const cards = /(<article class="card" id="p-morrow"[^]*?)(<article class="card" id="p-needle"[^]*?<\/article>)/;
   assert.match(html, sections);
   assert.match(html, cards);
-  return html.replace(sections, '$2\n  $1')
+  return f24Experience(html.replace(sections, '$2\n  $1'))
     .replace(cards, '$2\n      $1')
     .replace('<title>Miguel Almeida · Compact index</title>', '<title>Miguel Almeida, Product Engineer</title>')
     .replace('Frontend &amp; Product Engineer · Berlin', 'Product Engineer · Berlin')
