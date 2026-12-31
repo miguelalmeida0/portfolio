@@ -52,5 +52,5 @@ export function applyPortfolioSections(html) {
       return start + needle(match[1]) + actions + '</div></div></article>';
     })
     .replace(bio, about)
-    .replace('</head>', `<link rel="stylesheet" href="/projects/f24/experience.css"><link rel="stylesheet" href="/projects/needle/portfolio-sections.css?v=3"><script defer src="${gallery}/select.js?v=2"></script></head>`);
+    .replace('</head>', `<link rel="stylesheet" href="/projects/f24/experience.css?v=2"><link rel="stylesheet" href="/projects/needle/portfolio-sections.css?v=3"><script defer src="${gallery}/select.js?v=2"></script></head>`);
 }

@@ -164,8 +164,10 @@ for (const width of [390, 1440]) {
   test('F24 impact and consistent project type at ' + width, async ({page}) => {
     await page.setViewportSize({width, height: 844});
     await page.goto(preview);
-    await expect(page.locator('#xpPh')).toContainText('4 requests');
-    await expect(page.locator('#xpPh')).toContainText('1 request');
+    const photo = page.locator('#xpPh img');
+    await expect(photo).toHaveAttribute('alt', /F24.*hackathon/);
+    await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(page.locator('#experience')).toContainText('75%');
     await expect(page.locator('#experience')).toContainText('13 languages');
     for (const tag of ['b', 'p']) {
       const styles = await page.locator('#work .cap > ' + tag).evaluateAll(nodes =>
@@ -178,7 +180,10 @@ for (const width of [390, 1440]) {
     }
     await page.locator('#xpPh').click();
     await expect(page.locator('#csTitle')).toHaveText('F24');
-    await expect(page.locator('#csVis .f24-flow')).toBeVisible();
+    const casePhoto = page.locator('#csVis img');
+    await expect(casePhoto).toBeVisible();
+    await expect(casePhoto).toHaveAttribute('src', (await photo.getAttribute('src'))!);
     expect(await page.locator('#csVis').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   });
 }
+

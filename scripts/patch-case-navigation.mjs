@@ -19,10 +19,6 @@ export function patchCaseNavigation(html, source) {
     assert.equal(script.split(before).length,2,'Case navigation source changed: '+before.slice(0,75));
     script = script.replace(before, () => after);
   };
-  // The case view reuses the same accessible diagram as the experience section.
-  const oldVisual = script.match(/<span class="xp-in"><img src="[^\n]+?hackathon"><\/span>/);
-  assert.ok(oldVisual);
-  replace(oldVisual[0], "' + $('#xpPh').innerHTML + '");
   replace("c.project===null?'F24 hackathon.':c.caption", "c.caption");
   replace("const r=$('#xpLine').getBoundingClientRect();$('#xpLine').style.setProperty('--tp',String(clamp((innerHeight-r.top)/innerHeight,0,1)));", "");
   // The inline gallery owns its frame. Keep the optical portal and case media intact.
