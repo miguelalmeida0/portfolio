@@ -6,6 +6,8 @@
   import 'pdfjs-dist/web/pdf_viewer.css';
   import type { PDFViewer } from 'pdfjs-dist/web/pdf_viewer.mjs';
   import CvZoom from '$lib/components/CvZoom.svelte';
+  import CvLinks from '$lib/components/CvLinks.svelte';
+  let documentLinks: {href:string;label:string}[] = [];
 
   let container: HTMLDivElement;
   let pages: HTMLDivElement;
@@ -89,6 +91,9 @@
               || email || (url.hostname === portfolioHost && url.pathname === '/');
             section.classList.toggle('contact-link', contact);
           }
+          // Equivalent full-size controls preserve PDF artwork and annotations
+          // even when a phone's fit scale makes contact cards too small.
+          documentLinks=[...new Map([...pages.querySelectorAll<HTMLAnchorElement>('.linkAnnotation > a[href]')].map(link=>[link.href,{href:link.href,label:(link.getAttribute('aria-label') || link.hostname).split(' — ')[0].replace(/^Email .+$/, 'Email')}])).values()];
         });
         const links = new PDFLinkService({
           eventBus,
@@ -111,7 +116,7 @@
         eventBus.on('pagerendered', ({ error }: { error?: unknown }) => {
           if (error && !disposed) failed = true;
         });
-        loadingTask = pdfjs.getDocument({ url: '/files/miguel-almeida-cv.pdf' });
+        loadingTask = pdfjs.getDocument({ url: '/files/Miguel_Almeida_CV.pdf' });
         const pdf = await loadingTask.promise;
         if (disposed) return;
         links.setDocument(pdf);
@@ -144,14 +149,17 @@
     <div class="reader-title"><h1>Miguel Almeida · CV</h1><p>Links open in new tabs.</p></div>
     <div class="reader-actions">
       <CvZoom ready={ready && !failed} {percent} mode={scale} onscale={changeScale} />
-      <a class="download" href="/files/miguel-almeida-cv.pdf" download="Miguel-Almeida-CV.pdf">Download PDF</a>
+      <a class="download" href="/files/Miguel_Almeida_CV.pdf" download="Miguel_Almeida_CV.pdf">Download PDF</a>
+      <!-- Reserve the menu width while PDF annotations load so an enabled zoom
+           button cannot move between pointer down and pointer up. -->
+      <div style:visibility={documentLinks.length ? 'visible' : 'hidden'}><CvLinks links={documentLinks} /></div>
     </div>
   </header>
   <div class="reader-body">
     {#if failed}
       <div class="reader-message" role="alert">
         <p>The PDF preview couldn’t load.</p>
-        <a href="/files/miguel-almeida-cv.pdf" download="Miguel-Almeida-CV.pdf">Download the PDF</a>
+        <a href="/files/Miguel_Almeida_CV.pdf" download="Miguel_Almeida_CV.pdf">Download the PDF</a>
         <a href="/cv" target="_blank" rel="noopener noreferrer">Read the web CV</a>
       </div>
     {:else if !ready}
@@ -167,7 +175,7 @@
 
 <style>
   .cv-reader { height: 100dvh; display: flex; flex-direction: column; color: #12372d; background: #e8ecdf; font-family: Figtree, Arial, sans-serif; }
-  .reader-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 12px 24px; background: #f5f6ed; border-bottom: 1px solid #c5ccba; }
+  .reader-toolbar { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 12px 24px; background: #f5f6ed; border-bottom: 1px solid #c5ccba; }
   h1 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.4; }
   .reader-title p { margin: 3px 0 0; font-size: 13px; color: #506353; }
   .reader-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
@@ -175,7 +183,7 @@
   .download { display: inline-flex; align-items: center; background: #12372d; color: white; text-decoration: none; font-size: 14px; }
   .download:hover { background: #244f3d; }
   .download:active { transform: translateY(1px); }
-  .reader-body { position: relative; flex: 1; min-height: 0; }
+  .reader-body { position: relative; z-index: 0; flex: 1; min-height: 0; }
   .reader-scroll { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; }
   .reader-message { position: relative; z-index: 1; margin: 24px; padding: 20px; background: #f5f6ed; }
   .reader-message a { display: inline-block; margin: 12px 20px 0 0; text-decoration: underline; }
@@ -196,7 +204,7 @@
   .cv-reader :global(.pdfViewer .annotationLayer .linkAnnotation > a:hover) {
     opacity: 1;
     background: transparent;
-    box-shadow: inset 0 0 0 2px #12372d, inset 0 0 0 4px #fffdf8;
+    box-shadow: none;
   }
   .cv-reader :global(.pdfViewer .annotationLayer .linkAnnotation > a:focus-visible) {
     opacity: 1;

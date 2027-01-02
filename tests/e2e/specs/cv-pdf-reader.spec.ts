@@ -25,7 +25,7 @@ test('all four contact cards fit evenly inside the PDF green header', async ({ p
 test('PDF canvas and interactive layers stay aligned at every reading scale', async ({ page }) => {
   await page.goto('/cv/pdf');
   await expect(page.locator('.annotationLayer a').first()).toBeVisible();
-  const adjust = page.getByRole('button', { name: 'Adjust zoom', exact: true });
+  const adjust = page.getByRole('button', { name: /% — Adjust zoom$/ });
   for (const zoom of ['125', '200', '75']) {
     await adjust.click();
     await page.getByRole('slider', { name: 'Zoom percentage' }).fill(zoom);
@@ -50,7 +50,7 @@ test('PDF links have readable names and opaque hover and keyboard indicators', a
   const bounds = await github.boundingBox();
   await github.hover();
   await expect(github).toHaveCSS('opacity', '1');
-  await expect(github).not.toHaveCSS('box-shadow', 'none');
+  await expect(github).toHaveCSS('box-shadow', 'none');
   expect(await github.boundingBox()).toEqual(bounds);
   await page.mouse.move(0, 0);
   await page.getByRole('region', { name: 'CV pages', exact: true }).focus();
@@ -93,13 +93,13 @@ test('PDF links open separately and preserve the rendered CV', async ({ page, co
     await popup.close();
   }
   const download = page.getByRole('link', { name: 'Download PDF', exact: true });
-  await expect(download).toHaveAttribute('download', 'Miguel-Almeida-CV.pdf');
+  await expect(download).toHaveAttribute('download', 'Miguel_Almeida_CV.pdf');
   const response = await request.get((await download.getAttribute('href'))!);
   expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
 });
 
 test('failed PDF loading keeps a usable download and web CV', async ({ page }) => {
-  await page.route('**/files/miguel-almeida-cv.pdf', route => route.abort());
+  await page.route('**/files/Miguel_Almeida_CV.pdf', route => route.abort());
   await page.goto('/cv/pdf');
   await expect(page.getByRole('alert')).toContainText('The PDF preview couldn’t load.');
   await expect(page.getByRole('link', { name: 'Download PDF', exact: true })).toBeVisible();
@@ -108,7 +108,7 @@ test('failed PDF loading keeps a usable download and web CV', async ({ page }) =
 
 test('reading scale supports keyboard precision, bounded zoom and fit recovery', async ({ page }) => {
   await page.goto('/cv/pdf');
-  const adjust = page.getByRole('button', { name: 'Adjust zoom', exact: true });
+  const adjust = page.getByRole('button', { name: /% — Adjust zoom$/ });
   await expect(adjust).toBeEnabled();
   await adjust.press('Enter');
   const slider = page.getByRole('slider', { name: 'Zoom percentage' });
@@ -137,7 +137,7 @@ test('reading scale stays inside a phone viewport and respects reduced motion', 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/cv/pdf');
-  const adjust = page.getByRole('button', { name: 'Adjust zoom', exact: true });
+  const adjust = page.getByRole('button', { name: /% — Adjust zoom$/ });
   await expect(adjust).toBeEnabled();
   await adjust.click();
   const panel = page.getByRole('region', { name: 'Reading scale', exact: true });

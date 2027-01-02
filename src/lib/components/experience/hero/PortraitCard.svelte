@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AskExperience from '$lib/components/ask/AskExperience.svelte';
   // Use the complete transparent source directly over the sage field.
 </script>
 <div class="portrait-card" data-landing-target data-portrait-card>
@@ -7,7 +8,7 @@
     <source type="image/webp" srcset="/images/wind-full-720.webp 720w, /images/wind-full-1086.webp 1086w" sizes="(max-width: 767px) 250px, 357px" />
     <img class="portrait" src="/images/miguel-contact-editorial.webp" width="1086" height="1448" alt="Miguel Almeida" fetchpriority="high" />
   </picture>
-
+  <AskExperience />
 </div>
 <style>
   .portrait-card { position: relative; min-width: 0; height: 500px; border-radius: var(--card-radius); background: var(--sage); overflow: hidden; }

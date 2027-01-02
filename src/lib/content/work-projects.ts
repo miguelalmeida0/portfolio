@@ -22,7 +22,7 @@ export const workProjects: WorkProject[] = ['needle', 'second-voice-ai', 'f24', 
     sub: p.category, line: p.summary, role: p.role, stack: p.stack.join(' · '), source: p.source,
     poster, alt,
     cta: id === 'second-voice' ? { label: 'Open app', href: p.live!.href }
-      : { label: id === 'f24' ? 'My contribution' : 'Case study', href: `/work/${slug}${id === 'f24' ? '#team' : ''}` },
+      : { label: id === 'f24' ? 'My contribution' : 'Case study', href: id === 'needle' ? '/case/needle/' : `/work/${slug}${id === 'f24' ? '#team' : ''}` },
     cta2: id === 'needle' ? { label: 'Open app', href: p.live!.href }
       : id === 'second-voice' || id === 'f24' ? { label: 'Case study', href: `/work/${slug}` }
       : { label: 'Source', href: p.source! },

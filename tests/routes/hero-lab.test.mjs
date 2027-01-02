@@ -10,7 +10,7 @@ const get = async path => {
 };
 const decode = html => html.replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll('&nbsp;', ' ');
 
-// The production hero is the source of truth for every string a direction shows.
+// Cinematic and kinetic retain the legacy hero copy; typographic has its own headline.
 const productionHero = readFileSync('src/lib/components/experience/Hero.svelte', 'utf8');
 const exact = [
   'Hi, I’m Miguel.',
@@ -20,7 +20,7 @@ const exact = [
   'Get in touch'
 ];
 
-test('every lab string is the production hero string', () => {
+test('shared legacy lab content retains the original hero strings', () => {
   for (const text of exact) assert.ok(productionHero.includes(text), `production hero no longer says: ${text}`);
   assert.ok(productionHero.includes('React&nbsp;· TypeScript&nbsp;· Svelte&nbsp;· JavaScript'));
   const lab = readFileSync('src/lib/hero-lab/content.ts', 'utf8');
@@ -34,11 +34,13 @@ for (const slug of directions) {
     const { status, html: raw } = await get(`/hero-lab/${slug}`);
     assert.equal(status, 200);
     const html = decode(raw);
-    for (const text of slug === 'typographic' ? ['4 years in frontend engineering.', '6 years in UX.', 'See the work', 'View CV', 'Latest project'] : exact) assert.ok(html.includes(text), `${slug}: missing ${text}`);
+    const expectedCopy = slug === 'typographic'
+      ? ['4+ years building production software.', 'I build the interfaces teams rely on when seconds matter.', 'View CV', 'Get in touch']
+      : exact;
+    for (const text of expectedCopy) assert.ok(html.includes(text), `${slug}: missing ${text}`);
     if (slug === 'typographic') {
-      const facts = html.match(/<ul[^>]*class="hero-facts"[^>]*>([\s\S]*?)<\/ul>/)?.[1];
-      for (const tech of ['React', 'TypeScript', 'Svelte', 'Playwright']) assert.ok(facts?.includes(tech), `Experience strip: ${tech}`);
-      assert.match(html, /<h1 id="intro-heading"[^>]*>Miguel Almeida, frontend engineer and product designer in Berlin<\/h1>/);
+      for (const tech of ['React', 'TypeScript', 'Svelte', 'JavaScript']) assert.ok(html.includes(`<li>${tech}</li>`), `Turntable stack: ${tech}`);
+      assert.match(html, /<h1 id="intro-heading"[^>]*>I build the interfaces teams rely on when seconds matter\.<\/h1>/);
     } else {
       assert.ok(html.includes('React · TypeScript · Svelte · JavaScript'), `${slug}: stack line`);
       assert.match(html, /<h1 id="intro-heading"[^>]*aria-label="Frontend engineer & product designer\."/);
@@ -47,8 +49,7 @@ for (const slug of directions) {
     assert.ok(html.includes('>Berlin<'), `${slug}: Berlin`);
     // Each direction retains its supplied portrait and accessible name.
     if (slug === 'typographic') {
-      assert.ok(html.includes('/images/wind-full-1086.webp'), 'Full portrait asset');
-      for (const asset of ['miguel-back-repaired.webp', 'room.jpg']) assert.ok(html.includes(`/turntable-header/${asset}`), `Turntable asset: ${asset}`);
+      for (const asset of ['miguel-front-contour.webp', 'miguel-back-repaired.webp', 'room.jpg']) assert.ok(html.includes(`/turntable-header/${asset}`), `Turntable asset: ${asset}`);
       assert.match(html, /role="img" aria-label="Miguel Almeida\./);
     } else {
       assert.ok(html.includes('/images/wind-full-720.avif 720w, /images/wind-full-1086.avif 1086w'), `${slug}: portrait sources`);
@@ -58,17 +59,16 @@ for (const slug of directions) {
     // Story and CV links stay inside the direction.
     const cv = '/cv';
     const story = '/story';
-    assert.ok(html.includes('href="/cv"'), `${slug}: View CV`);
-
+    assert.ok(new RegExp(`href="${cv}"[^>]*data-ask-id="cv"|data-ask-id="cv"[^>]*href="${cv}"`).test(html), `${slug}: View CV`);
+    assert.match(html, /href="#contact"[^>]*data-ask-id="touch"|data-ask-id="touch"[^>]*href="#contact"/);
     for (const href of ['#work', story, cv, '#contact']) assert.ok(html.includes(`href="${href}"`), `${slug}: nav ${href}`);
-    if (slug === 'typographic') assert.ok(!html.includes('Ask about my work'));
-    assert.doesNotMatch(html, /data-ask-trigger|data-ask-id/);
+    assert.ok(html.includes('data-ask-trigger'), `${slug}: Ask MiguelLLM control`);
     // The unchanged portfolio below the hero.
     const workHeading = html.match(/<h2\b[^>]*id="work-title"[^>]*>([\s\S]*?)<\/h2>/)?.[1];
     assert.ok(html.includes('id="work"'), `${slug}: Work anchor`);
-    assert.equal(workHeading?.replace(/<!--[\s\S]*?-->|<[^>]+>/g, '').replace(/\s+/g, ' ').trim(), slug === 'typographic' ? 'Work' : 'Selected Work', `${slug}: Work heading`);
-    for (const name of ['F24', 'Needle', 'Second Voice', 'Leu']) assert.ok(html.includes(name), `${slug}: ${name}`);
-    for (const href of ['/work/f24', '/work/needle', '/work/second-voice-ai', '/work/leu']) assert.ok(html.includes(`href="${href}"`), `${slug}: ${href}`);
+    assert.equal(workHeading?.replace(/<!--[\s\S]*?-->|<[^>]+>/g, '').replace(/\s+/g, ' ').trim(), 'Selected Work', `${slug}: Selected Work heading`);
+    for (const name of ['F24', 'Needle', 'Second Voice AI', 'Leu', 'Flow']) assert.ok(html.includes(name), `${slug}: ${name}`);
+    for (const href of ['/work/f24', '/work/needle', '/work/second-voice-ai', '/work/leu', '/work/flow']) assert.ok(html.includes(`href="${href}"`), `${slug}: ${href}`);
     assert.ok(html.includes('id="contact"'), `${slug}: contact footer`);
     assert.ok(html.includes('name="robots" content="noindex"'), `${slug}: noindex`);
     // Exactly one heading-level identity and one main navigation per prototype.
@@ -123,11 +123,11 @@ test('/hero-lab/typographic/cv keeps the full CV in Direction 01', async () => {
   for (const [, text] of cvData.matchAll(/(?:value|label|title|detail|role|place|year|years|company|location|name|quote): '([^']+)'/g)) {
     assert.ok(html.includes(decode(text)), `CV text: ${text}`);
   }
-  for (const href of ['/cv/pdf', '/files/miguel-almeida-cv.pdf', '/work/f24#migration', '/story', '/work/needle', '/work/leu'])
+  for (const href of ['/cv/pdf', '/files/Miguel_Almeida_CV.pdf', '/work/f24#migration', '/story', '/work/needle', '/work/leu'])
     assert.ok(html.includes(`href="${href}"`), href);
   const cvProjects = readFileSync('src/lib/content/cv-projects.ts', 'utf8');
   for (const [, text] of cvProjects.matchAll(/(?:name|description): '([^']+)'/g)) assert.ok(html.includes(decode(text)), `project: ${text}`);
-  assert.doesNotMatch(html, /data-ask-id|metric-ask|Close LLM/);
+  for (const id of ['cv-summary', 'cv-job-0', 'cv-job-1', 'cv-skills', 'cv-education', 'cv-languages', 'cv-recommendation']) assert.ok(html.includes(`data-ask-id="${id}"`), id);
   assert.equal((html.match(/aria-label="Main navigation"/g) || []).length, 1);
   assert.ok(html.includes('name="robots" content="noindex"'));
 });
@@ -147,10 +147,12 @@ test('/hero-lab links all three live directions', async () => {
   for (const slug of directions) assert.ok(html.includes(`href="/hero-lab/${slug}"`), slug);
 });
 
-test('the production homepage publishes the selected typographic header', async () => {
+test('the production homepage publishes the approved paper-fold header', async () => {
   const { status, html } = await get('/');
   assert.equal(status, 200);
-  assert.ok(html.includes('data-direction="typographic"'), 'homepage must not render a lab direction');
-  assert.match(html, /<section\b[^>]*class="mah"[^>]*aria-label="Introduction"/);
-  assert.ok(html.includes('data-identity-home'), 'homepage keeps its navigation');
+  assert.match(html, /<body\b[^>]*data-direction="pink"/);
+  assert.match(html, /<section\b[^>]*id="home"[^>]*data-sheet-hero[^>]*aria-label="Introduction"/);
+  assert.match(html, /<nav\b[^>]*aria-label="Main navigation"/);
+  for(const href of ['#work','#about','https://miguelalmeida.is-a.dev/cv/pdf'])
+    assert.ok(html.includes(`href="${href}"`), `homepage navigation: ${href}`);
 });

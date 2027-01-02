@@ -5,7 +5,8 @@ from the October 15 current-state recovery, including its October 16-19 work.
 It was reconciled in a clean checkout from main, validated on local test, then
 promoted by fast-forward. The older dirty production checkout was preserved.
 
-The published routes are /, /story and /cv, plus the five /work case studies.
+The portfolio publishes /, /story, /cv and the work case studies. The
+Needle case study is published at /case/needle/. The standalone engineering deep dive stays at /work/needle and uses /case/needle/ as its canonical URL.
 The opening/loading overlay is removed. The FRONTEND / DESIGNER header
 animation remains. The older /hero-lab/typographic URLs remain available as
 non-indexed aliases whose navigation points to the canonical pages.
@@ -17,7 +18,7 @@ run a parallel direct deployment. Always verify the public domain afterward.
 
 Use a fresh main-based checkout for future release preparation. Never deploy
 an older outer workspace or overwrite divergent work in a historical checkout.
-Read docs/qa/portfolio-release-2026-10-21.md for the current verification commands.
+Read docs/qa/portfolio-release-2026-10-19.md for the verification commands.
 The historical recovery notes below document the earlier source location and
 assets that must continue to be preserved.
 

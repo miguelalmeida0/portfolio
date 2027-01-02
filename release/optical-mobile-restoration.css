@@ -1,0 +1,112 @@
+/* Optical mobile restoration. Desktop layout is intentionally unchanged. */
+@media (max-width: 760px) {
+  .hero { display:flex; flex-direction:column; align-items:stretch; gap:0; padding-top:var(--header-height,68px); overflow:visible; }
+  .hero .copy { order:0; margin:0; padding:24px 20px 20px; transform:none!important; }
+  .hero .copy h1 { max-width:22ch; }
+  .hero .stage { display:block; order:1; width:100%; max-width:none; height:auto; aspect-ratio:715/787; margin:0; align-self:stretch; border-radius:0; overflow:hidden; }
+  .hero .photo { inset:0; clip-path:none!important; mask-image:none!important; -webkit-mask-image:none!important; }
+  .hero .ph-in { inset:0; transform:none!important; }
+  /* The approved optical asset is a composite desktop scene. On mobile the
+     original 186.853% image geometry isolates Miguel's portrait on the left.
+     A 100% object-fit:cover crop reveals the DESKTOP HEADER and Leu artwork. */
+  .hero .ph-in>img { display:block; position:absolute; top:0; left:0; width:186.853%; height:auto; max-width:none; object-fit:unset; object-position:left top; transform:none!important; }
+  .hero .portal,.hero .dialwrap,.hero .mobile-work-link { display:none!important; }
+  #work { padding:20px 20px 64px; margin:0; }
+  #work .wk-head { display:block; margin:0 0 20px; }
+  #work .wk-head h2 { font-size:clamp(27px,7vw,36px); }
+  #work .grid { display:grid; grid-template-columns:minmax(0,1fr); gap:34px; }
+  #work .card { min-width:0; opacity:1!important; transform:none!important; }
+  #work .project-toggle { display:none!important; }
+  #work .project-panel { display:block!important; grid-template-rows:auto!important; visibility:visible!important; opacity:1!important; }
+  #work .project-panel-inner { display:block!important; overflow:visible!important; }
+  #work .card .fwrap,#work .card .frame { width:100%; max-width:none; aspect-ratio:16/9; }
+  #work .media-screen>img,#work .media-screen>video { width:100%; height:100%; object-fit:cover; object-position:center; }
+  #work .cap { margin:14px 0 0; padding:0; }
+  #work .cap b,#work .cap small { display:block; }
+  #work .project-actions { margin-top:10px; }
+}
+/* A single, intact accented word. The response to a click is a short
+   typographic ink accent and a drawn sound wave, not moving glyphs. */
+.ola-voice { text-decoration:none; vertical-align:baseline; }
+.ola-voice .ola-letter { clip-path:none!important; }
+.ola-voice .ola-a::after,.ola-voice .ola-accent { display:none!important; content:none!important; }
+.ola-word { position:relative; display:inline-block; white-space:nowrap; }
+.ola-word::after {
+  content:''; position:absolute; left:0; right:0; bottom:-.065em;
+  height:max(2px,.028em); background:var(--red-text,#b32f20);
+  transform:scaleX(0); transform-origin:left center; opacity:0; pointer-events:none;
+}
+.ola-voice.ola-active .ola-word {
+  animation:optical-ola-ink 940ms cubic-bezier(.22,1,.36,1) both;
+}
+.ola-voice.ola-active .ola-word::after {
+  animation:optical-ola-line 900ms cubic-bezier(.22,1,.36,1) both;
+}
+.ola-voice.ola-active .ola-speaker path:nth-child(2) {
+  animation:optical-ola-wave 700ms cubic-bezier(.22,1,.36,1) 70ms both;
+}
+.ola-voice.ola-active .ola-speaker path:nth-child(3) {
+  animation:optical-ola-wave 740ms cubic-bezier(.22,1,.36,1) 170ms both;
+}
+@keyframes optical-ola-ink {
+  0%,100% { color:inherit; }
+  28%,55% { color:var(--red-text,#b32f20); }
+}
+@keyframes optical-ola-line {
+  0% { transform:scaleX(0); opacity:0; }
+  12% { opacity:1; }
+  58% { transform:scaleX(1); opacity:1; }
+  100% { transform:scaleX(1); opacity:0; }
+}
+@keyframes optical-ola-wave {
+  0% { opacity:0; stroke-dasharray:0 48; }
+  30% { opacity:1; }
+  82%,100% { opacity:1; stroke-dasharray:48 0; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .ola-voice .ola-word,.ola-voice .ola-word::after,
+  .ola-voice .ola-speaker path { animation:none!important; }
+}
+
+/*
+ * Desktop portrait edge: let the photographed sweater dissolve into the
+ * paper instead of ending in a hard rectangle. The cool-blue wash is barely
+ * perceptible and is confined to the bottom edge; the face and lens stay intact.
+ * Mobile intentionally keeps its approved, separate crop.
+ */
+@media (min-width: 901px) {
+  .hero > #stage {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0,
+      #000 calc(100% - 25px),
+      rgba(0, 0, 0, .96) calc(100% - 18px),
+      rgba(0, 0, 0, .35) calc(100% - 7px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0,
+      #000 calc(100% - 25px),
+      rgba(0, 0, 0, .96) calc(100% - 18px),
+      rgba(0, 0, 0, .35) calc(100% - 7px),
+      transparent 100%
+    );
+  }
+
+  .hero > #stage::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 34px;
+    z-index: 5;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(103, 150, 183, .012) 40%,
+      rgba(103, 150, 183, .04) 85%,
+      rgba(103, 150, 183, .045) 100%
+    );
+  }
+}

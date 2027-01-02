@@ -19,6 +19,8 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      playwright-image: ${{ steps.playwright.outputs.image }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -29,15 +31,20 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
+      - name: Resolve version-matched Playwright image
+        id: playwright
+        run: node -p '"image=mcr.microsoft.com/playwright:v" + require("./node_modules/@playwright/test/package.json").version + "-noble"' >> "$GITHUB_OUTPUT"
       - run: npm run check
       - run: npm run test:unit
       - run: npm run build
 
   browser-smoke:
     needs: checks
-    # WebKit exercises Safari's native media backend; the full suite is unchanged.
-    runs-on: ${{ matrix.browser == 'webkit' && 'macos-15' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 20
+    container:
+      image: ${{ needs.checks.outputs.playwright-image }}
+      options: --user 1001 --init --ipc=host
     strategy:
       fail-fast: false
       matrix:
@@ -52,12 +59,11 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run build
       - name: Test the published portfolio in Chromium and WebKit
         env:
           PORTFOLIO_AUDIT_OUTPUT: ${{ github.workspace }}/test-results/release
-        run: npx playwright test -c tests/e2e/portfolio-release.config.ts --project=${{ matrix.browser }}
+        run: npx playwright test -c tests/e2e/human-input-release.config.ts --project=${{ matrix.browser }}
       - name: Upload browser failure evidence
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -73,6 +79,9 @@ jobs:
     needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    container:
+      image: ${{ needs.checks.outputs.playwright-image }}
+      options: --user 1001 --init --ipc=host
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -83,12 +92,11 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit
       - run: npm run build
       - name: Test scrollbar input, footer contacts and PDF navigation
         env:
           PORTFOLIO_AUDIT_OUTPUT: ${{ github.workspace }}/test-results/scrollbar
-        run: npx playwright test -c tests/e2e/portfolio-release.config.ts --grep 'scrollbar|footer keyboard'
+        run: npx playwright test -c tests/e2e/human-input-release.config.ts --grep 'scrollbar|footer keyboard'
       - name: Upload browser failure evidence
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

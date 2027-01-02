@@ -19,7 +19,7 @@ const education = ['Education|/cv#education'];
 const story = ['My background|/story'];
 const work = ['My selected projects|/#work'];
 const f24 = ['F24 case study|/work/f24'];
-const needle = ['Needle case study|/work/needle'];
+const needle = ['Needle case study|/case/needle/'];
 const leu = ['Leu case study|/work/leu'];
 
 export const normalizeVisitorQuestion = (input: string) => input.toLowerCase()
