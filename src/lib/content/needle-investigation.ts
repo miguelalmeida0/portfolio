@@ -29,7 +29,7 @@ export const needleCachePolicies = [
 ] as const;
 export const needleMedia = {
   wall: '/projects/needle/wall-monolith.webp', search: '/projects/needle/search-monolith.webp', mobile: '/projects/needle/mobile-monolith.webp',
-  caption: 'Live Needle captured with Playwright, 4 October 2026 · revision 2546fb1 · query: a dramatic landscape under a restless sky. Hercules and the Hydra ranks first.'
+  caption: 'Archive recorded with Playwright on 4 October 2026 · revision 2546fb1 · query: a dramatic landscape under a restless sky. Hercules and the Hydra ranks first.'
 };
 export const needleImageSample = {
   title: 'Queen Louise', artist: 'Elizabeth S. Tucker', objectId: 921212,

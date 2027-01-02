@@ -33,6 +33,6 @@ export const selectedProjects: SelectedProject[] = treatments.map(item => {
   return {
     ...item, category, stack, poster, alt,
     initialAspectRatio: 16 / 9,
-    href: `/work/${item.id}`, live: project.live?.href, code: project.source, sources
+    href: item.id === 'needle' ? '/case/needle/' : `/work/${item.id}`, live: project.live?.href, code: project.source, sources
   };
 });

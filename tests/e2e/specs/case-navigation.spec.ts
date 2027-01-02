@@ -86,3 +86,43 @@ test('Escape and contact preserve their intended destinations',async({page})=>{
  await expect(page).toHaveURL(/\/#footer$/);
  await expect(page.locator('#frMail')).toBeFocused();
 });
+
+test('Needle artwork opens the complete case and restores focus on Escape', async ({page}) => {
+ await page.goto('/#work');
+ const artwork = page.getByRole('link', {name:'Open the Needle case study'});
+ await artwork.click();
+ await opened(page, 'needle');
+ const demo = page.locator('#cs [data-needle-demo]');
+ await expect(demo.getByRole('heading', {name:'Queen Louise', exact:true})).toBeVisible();
+ await demo.getByRole('button', {name:'a blue scarab', exact:true}).click();
+ const selection = demo.getByRole('button', {name:'Inspect Scarab of Sebekhotep V', exact:true});
+ await selection.click();
+ await expect(selection).toHaveAttribute('aria-pressed', 'true');
+ await expect(selection).toHaveCSS('border-top-style', 'none');
+ await expect(demo.locator('.inspector h3')).toHaveText('Scarab of Sebekhotep V');
+ await expect(page.locator('#cs #product')).toBeAttached();
+ await page.keyboard.press('Escape');
+ await home(page);
+ await expect(artwork).toBeFocused();
+});
+
+test('the canonical Needle case preserves chapter links and opens the standalone deep dive', async ({page}) => {
+ await page.goto('/case/needle/?ref=portfolio#cache');
+ await expect(page).toHaveURL(/\/case\/needle\/\?ref=portfolio#cache$/);
+ await expect(page.locator('#cs #cache h3').first()).toBeInViewport();
+ await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', /\/case\/needle\/$/);
+ await page.getByRole('link', {name:'Engineering deep dive'}).click();
+ await expect(page).toHaveURL(/\/work\/needle$/);
+ await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', /\/case\/needle\/$/);
+ await expect(page.locator('[data-ask-trigger]').first()).toBeEnabled();
+ await expect(page.getByRole('combobox', {name:'Case study chapter', includeHidden:true})).toBeAttached();
+ await page.locator('nav.next a').click();
+ await expect(page).toHaveURL(/\/work\/second-voice$/);
+});
+
+test('Needle can retry loading the engineering demos', async ({page}) => {
+ await page.route('**/case-motion/needle-evidence/evidence.js', route => route.abort(), {times:1});
+ await page.goto('/case/needle/');
+ await page.getByRole('button', {name:'Retry demos'}).click();
+ await expect(page.locator('#cs [data-needle-demo]')).toBeVisible();
+});

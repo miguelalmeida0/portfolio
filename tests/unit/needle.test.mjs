@@ -12,6 +12,6 @@ test('published derivative sizes match the actual media and source links are pin
   assert.equal(resolveProject('What did Miguel build in Needle?'), 'needle');
 });
 test('the authored case study excludes unverified before/after timings', async () => {
-  const route = await readFile('src/lib/case-studies/needle/NeedlePage.svelte', 'utf8');
+  const route = await readFile('src/lib/case-studies/needle/NeedleEvidence.svelte', 'utf8');
   for (const unavailable of ['8.31', '12.014', '14.76', '17.76', '44.6×']) assert.ok(!route.includes(unavailable));
 });

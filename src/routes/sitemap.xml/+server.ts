@@ -1,7 +1,7 @@
 import { projects } from '$lib/experience/projects';
 import { SITE_ORIGIN } from '$lib/config/site';
 
-const paths = ['/', '/cv', '/story', ...projects.map(({ slug }) => `/work/${slug}`)];
+const paths = ['/', '/cv', '/story', ...projects.map(({ slug }) => slug === 'needle' ? '/case/needle/' : `/work/${slug}`)];
 
 export const GET = () => {
   const urls = paths

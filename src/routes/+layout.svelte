@@ -47,7 +47,8 @@
     sameAs: ['https://github.com/miguelalmeida0', 'https://www.linkedin.com/in/miguelalmeida1/']
   });
 
-  $: canonicalUrl = `${SITE_ORIGIN}${$page.url.pathname.replace(/^\/hero-lab\/typographic(?=\/|$)/, '') || '/'}`;
+  $: canonicalPath = $page.url.pathname.replace(/^\/hero-lab\/typographic(?=\/|$)/, '') || '/';
+  $: canonicalUrl = SITE_ORIGIN + (canonicalPath === '/work/needle' ? '/case/needle/' : canonicalPath);
   // Hero-lab prototypes supply their own navigation. A direction's home keeps the
   // unchanged homepage sections; its Story and CV pages are full-page previews.
   $: typographicCase = /^\/work\/(f24|needle|second-voice|leu|flow)\/?$/.test($page.url.pathname);

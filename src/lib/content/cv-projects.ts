@@ -1,7 +1,7 @@
 // Transcribed from Miguel_Almeida_CV_OPEN.pdf, supplied 6 October 2026.
 export const cvProjects = [
   {
-    slug: 'needle', name: 'Needle', href: '/work/needle', live: 'https://needle.miguelalmeida.xyz/',
+    slug: 'needle', name: 'Needle', href: '/case/needle/', live: 'https://needle.miguelalmeida.xyz/',
     description: 'Semantic visual search engine',
     stack: 'React 19 · TypeScript · Vite · XState · Web Workers',
     bullets: [

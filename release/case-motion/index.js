@@ -2,6 +2,7 @@ import {morrow} from './morrow.js';
 import {secondVoice} from './second-voice.js';
 import {leu} from './leu.js';
 import {needle} from './needle.js';
+import {observeNeedleEvidence} from './needle-evidence.js';
 import {f24} from './f24.js';
 
 const scenes = {
@@ -99,6 +100,7 @@ function mount() {
   sync();
 }
 if (dialog && content && scroll) {
+  observeNeedleEvidence(dialog, content);
   new MutationObserver(mount).observe(content, {childList:true});
   new MutationObserver(mount).observe(dialog, {attributes:true, attributeFilter:['open']});
   mount();

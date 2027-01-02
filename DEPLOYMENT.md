@@ -5,7 +5,8 @@ from the October 15 current-state recovery, including its October 16-19 work.
 It was reconciled in a clean checkout from main, validated on local test, then
 promoted by fast-forward. The older dirty production checkout was preserved.
 
-The published routes are /, /story and /cv, plus the five /work case studies.
+The portfolio publishes /, /story, /cv and the work case studies. The
+Needle case study is published at /case/needle/. The standalone engineering deep dive stays at /work/needle and uses /case/needle/ as its canonical URL.
 The opening/loading overlay is removed. The FRONTEND / DESIGNER header
 animation remains. The older /hero-lab/typographic URLs remain available as
 non-indexed aliases whose navigation points to the canonical pages.

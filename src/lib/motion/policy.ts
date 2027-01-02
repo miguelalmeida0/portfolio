@@ -1,5 +1,6 @@
-import { browser } from '$app/environment';
 import { readable, type Readable } from 'svelte/store';
+
+const browser = typeof window !== 'undefined';
 
 /**
  * Capability and preference policy for every decorative animation on the site.

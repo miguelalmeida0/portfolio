@@ -4,7 +4,7 @@
 .cs-needle,.cs-needle *:where(:not(svg *)),.cs-needle *::before,.cs-needle *::after{all:revert}
 .cs-needle{--canvas:#EFF3E3;--ink:#0B2B22;--forest:#12372D;--plum:#610D3D;--sage:#E4EAD3;--ivory:#FAF7ED;--line:#9fae9b8c;--muted:#506353;--highlight:#E2EDBA;--blush:#F1E3E8;--ease:cubic-bezier(.2,0,0,1);--sans:Figtree,"Helvetica Neue",Arial,system-ui,sans-serif;display:block;box-sizing:border-box;margin:0;background:var(--canvas);color:var(--ink);font:400 17px/1.6 var(--sans);text-rendering:auto;font-kerning:auto;-webkit-font-smoothing:antialiased;overflow-x:clip}
 .cs-needle *,.cs-needle *::before,.cs-needle *::after{box-sizing:inherit}
-html:has(.cs-needle){scroll-padding-top:72px;scroll-behavior:auto}
+html:has(.cs-needle:not(.cs-needle-evidence)){scroll-padding-top:72px;scroll-behavior:auto}
 .cs-needle :focus-visible{outline:2px solid var(--plum);outline-offset:4px}
 .cs-needle ::selection{background:var(--plum);color:var(--ivory)}
 .cs-needle a{color:inherit}
@@ -150,4 +150,19 @@ html:has(.cs-needle){scroll-padding-top:72px;scroll-behavior:auto}
 @media(max-width:1100px){.cs-needle .pnav ul{gap:0}.cs-needle .pnav ul a{padding-inline:9px}.cs-needle .search-layout{grid-template-columns:1.4fr 1fr}.cs-needle .artwork-image{height:150px}.cs-needle .inspector-image{height:220px}}
 @media(max-width:900px){.cs-needle .pnav ul{display:none}.cs-needle .pnav .wrap{justify-content:space-between}.cs-needle .story,.cs-needle .specs-grid{grid-template-columns:1fr}.cs-needle .story dl{grid-template-columns:1fr;gap:4px}.cs-needle .story dd{margin-bottom:14px}.cs-needle .window-model{grid-template-columns:1fr}.cs-needle .window-description>p{max-width:60ch}.cs-needle .pipeline-detail{gap:20px}.cs-needle .image-compare{gap:24px}}
 @media(max-width:640px){.cs-needle .search-layout,.cs-needle .bento,.cs-needle .image-compare,.cs-needle .pipeline-detail{grid-template-columns:1fr}.cs-needle .demo-toolbar .quiet{display:none}.cs-needle .results-panel,.cs-needle .inspector{padding:16px}.cs-needle .panel-heading .small-label{display:none}.cs-needle .artwork-image{height:145px}.cs-needle .artwork-card{padding:7px}.cs-needle .inspector-image{height:220px}.cs-needle .inspector h3{font-size:27px}.cs-needle .query-route{gap:7px;font-size:10px}.cs-needle .pipeline{grid-template-columns:1fr 1fr;gap:24px 16px}.cs-needle .pipeline-detail h3{grid-row:auto}.cs-needle .image-stage img{height:270px}.cs-needle .window-model{gap:28px}.cs-needle .tile{min-height:230px}.cs-needle .viewport-label{font-size:11px}.cs-needle .metrics{gap:28px 16px}.cs-needle .next{flex-direction:column;gap:18px}}
-@media(prefers-reduced-motion:reduce){html:has(.cs-needle){scroll-behavior:auto}.cs-needle *,.cs-needle *::before,.cs-needle *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){html:has(.cs-needle:not(.cs-needle-evidence)){scroll-behavior:auto}.cs-needle *,.cs-needle *::before,.cs-needle *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* The study dialog supplies its own shell, typography, and scroll container. */
+.cs-needle-evidence{--canvas:#eeeee7;--forest:#233d31;--plum:#233d31;--sage:#e3e7d9;--ivory:#faf8f2;--line:#77877974;margin-top:56px;background:transparent;font:400 16px/1.55 var(--body,system-ui)}
+.cs-needle-evidence .chapter{padding-top:clamp(60px,8vw,116px)}
+.cs-needle-evidence .head h3{font:400 clamp(29px,3.2vw,48px)/1.07 var(--display,system-ui);letter-spacing:-.045em;max-width:28ch;margin:0}
+.cs-needle-evidence .story h4{font-weight:800;font-size:clamp(26px,2.6vw,36px);letter-spacing:-.04em;line-height:1.08;margin:0 0 14px}
+.cs-needle-evidence .facts h4{font-size:16px;font-weight:700;margin:0 0 4px}
+.cs-needle-evidence .panel-heading h3{font-size:15px;font-weight:600;margin:0}
+.cs-needle-evidence .chip,.cs-needle-evidence .artwork-card{border:0}
+.cs-needle-evidence .artwork-card:hover{background:#e8ebdf}
+.cs-needle-evidence .artwork-card[aria-pressed="true"]{background:#dae4d5}
+.cs-needle-evidence .artwork-selected{font-size:11.5px;font-weight:700;color:var(--plum);margin-top:auto;padding-top:6px;visibility:hidden}
+.cs-needle-evidence .artwork-card[aria-pressed="true"] .artwork-selected{visibility:visible}
+.cs-needle-evidence .pipeline li.active strong{text-decoration:underline;text-underline-offset:.23em;text-decoration-thickness:2px}
+.cs-needle-evidence section[id]{scroll-margin-top:94px}

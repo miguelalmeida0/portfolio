@@ -166,7 +166,7 @@ const caseCopy = {
         "I generate image sizes for the view that needs them, cache the derivatives and render a limited portion of the collection at a time. Browsing does not require mounting all 10,000 records."
       ]
     ],
-    "caption": "Searching The Met collection by description.",
+    "caption": "Recorded product walkthrough. The live app uses the current selection design.",
     "meta": [
       [
         "Tech stack",

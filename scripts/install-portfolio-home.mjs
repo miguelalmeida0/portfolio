@@ -20,6 +20,7 @@ import { homepageHeaders } from './home-security.mjs';
 import { externalizePointingHand } from './home-media.mjs';
 import { patchCaseFocus } from './patch-case-focus.mjs';
 import { patchPreviewControls } from './patch-preview-controls.mjs';
+import { buildNeedleEvidence } from './build-needle-evidence.mjs';
 const output = '.svelte-kit/cloudflare';
 const html = patchCaseClose(patchHomeGalleryPacing(patchHomeMobile(patchHomeNav(await readFile('release/home.html', 'utf8')))));
 const homepage = patchMorrowPortfolio(html);
@@ -71,6 +72,7 @@ const restoredHtml = prioritizeExperience(installOpticalEntrance(patchCaseNaviga
   .replace('<body class="ready mobile-index">', '<body class="ready">')
   .replace('</head>', '<link rel="stylesheet" href="/optical-mobile-restoration.css"><script defer src="/optical-ola.js"></script></head>')), await readFile('release/case-navigation.js', 'utf8'))));
 await cp('release/case-motion', output + '/case-motion', {recursive:true});
+await buildNeedleEvidence(output);
 assert.ok(restoredHtml.includes('<body class="ready">'), 'Full mobile hero could not be restored');
 await writeFile(output + '/optical-mobile-restoration.css', await readFile('release/optical-mobile-restoration.css', 'utf8'));
 await writeFile(output + '/optical-ola.js', await readFile('release/optical-ola.js', 'utf8'));

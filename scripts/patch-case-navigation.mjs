@@ -51,6 +51,15 @@ export function patchCaseNavigation(html, source) {
   replace("  const initialCase=location.hash.startsWith('#case/')?studies.findIndex(c=>c.id===location.hash.slice(6)):-1;\n  if(initialCase>=0)openCase(initialCase,null);", "  caseNavigation.start();");
   replace('id="csBack" href="#top" style="--d:0">Back to home', 'id="csBack" href="/#work" style="--d:0;text-decoration:none"><span aria-hidden="true">&lt;</span> <span style="text-decoration:underline">Back to home</span>');
   replace('href="#footer" id="csContact"','href="/#footer" id="csContact"');
+  replace("    if(c.project!==null)mountMedia($('#csVis'),c.project,'case');", `    if(c.id==='needle'){
+      const chapters=[['try','Search demo'],['engineering','Search index'],['images','Image delivery'],['cache','Cache'],['rendering','Rendering'],['product','Product captures'],['specs','Verification']];
+      const chapterLinks=chapters.map(([id,label])=>'<a href="#'+id+'">'+label+'</a>').join('');
+      $('.cs-actions',content).insertAdjacentHTML('beforeend','<a class="cs-source" href="https://github.com/miguelalmeida0/needle-portfolio-release" target="_blank" rel="noopener noreferrer">View source</a><a class="cs-source" href="/work/needle">Engineering deep dive</a>');
+      $('.cs-vwrap',content).insertAdjacentHTML('beforebegin','<nav class="cs-needle-chapters" aria-label="Needle chapters">'+chapterLinks+'</nav>');
+      $('.cs-sec',content).insertAdjacentHTML('afterend','<div data-needle-evidence aria-busy="true"><p role="status">Loading engineering demos…</p></div>');
+      $('.cs-hero',content).id='overview';
+    }
+    if(c.project!==null)mountMedia($('#csVis'),c.project,'case');`);
   html = html.replace(match[0], () => '<script' + match[1] + '>' + script + '</script>');
   html = html.replace('id="csHome" href="#top"', 'id="csHome" href="/#work"');
   html = html.replace(/href="#case\/(morrow|second-voice|leu|needle|f24)"/g,'href="/case/$1/"');

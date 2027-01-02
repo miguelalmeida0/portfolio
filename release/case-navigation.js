@@ -82,7 +82,8 @@ export function createCaseNavigation({studies, dialog, open, close, win = window
       const saved = current?.kind === 'case' && current.id === studies[index].id ? current :
         {kind:'case',id:studies[index].id,depth:0,origin:fallback(index)};
       lastOrigin = saved.origin;
-      win.history.replaceState(state(saved),'',route(studies[index].id));
+      const locator = win.location.pathname.startsWith('/case/') ? win.location.search + win.location.hash : '';
+      win.history.replaceState(state(saved),'',route(studies[index].id) + locator);
       title(index);
       applying = true;
       try { open(index); } finally { applying = false; }
