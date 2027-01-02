@@ -24,7 +24,10 @@ export function artworkMotion(node: HTMLElement) {
     const clearFrame = () => { cancelAnimationFrame(frame); finishFrame(); frame = 0; finishFrame = () => {}; };
     let flip: typeof import('gsap/Flip').Flip | undefined;
     void import('gsap/Flip').then(({ Flip }) => { if (alive) { gsap.registerPlugin(Flip); flip = Flip; } });
+    const containingDialog = node.closest('dialog');
+    const scrollTarget = node.closest('#csScroll') || window;
     const select = async (event: MouseEvent) => {
+      if (document.body.classList.contains('paused')) return;
       const card = (event.target as Element).closest<HTMLButtonElement>('.artwork-card');
       if (!card || card.getAttribute('aria-pressed') === 'true') return;
       const source = card.querySelector('img');
@@ -61,7 +64,7 @@ export function artworkMotion(node: HTMLElement) {
         const destination = document.createElement('div');
         destination.setAttribute('aria-hidden', 'true');
         destination.style.cssText = `position:fixed;left:${fitted.left}px;top:${fitted.top}px;width:${fitted.width}px;height:${fitted.height}px;visibility:hidden;pointer-events:none;`;
-        document.body.append(layer, destination);
+        (containingDialog || document.body).append(layer, destination);
         const originalOpacity = target.style.opacity;
         target.style.opacity = '0';
         let flight: gsap.core.Tween | undefined;
@@ -73,7 +76,7 @@ export function artworkMotion(node: HTMLElement) {
     const cancel = () => { version++; clearFrame(); stop(); };
     node.addEventListener('click', select);
     window.addEventListener('resize', cancel, { passive: true });
-    window.addEventListener('scroll', cancel, { passive: true });
-    return () => { alive = false; cancel(); node.removeEventListener('click', select); window.removeEventListener('resize', cancel); window.removeEventListener('scroll', cancel); };
+    scrollTarget.addEventListener('scroll', cancel, { passive: true });
+    return () => { alive = false; cancel(); node.removeEventListener('click', select); window.removeEventListener('resize', cancel); scrollTarget.removeEventListener('scroll', cancel); };
   });
 }

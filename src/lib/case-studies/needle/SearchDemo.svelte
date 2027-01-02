@@ -2,6 +2,8 @@
   import data from './examples.json';
   import { destinationLink } from '$lib/navigation/destination-link';
   import { artworkMotion } from './artwork-motion';
+  let { embedded = false }: { embedded?: boolean } = $props();
+  const resultsHeading = $derived(embedded ? 'h3' : 'h2');
   let selected = $state(0);
   let resultIndex = $state(0);
   let failed = $state<string[]>([]);
@@ -12,18 +14,18 @@
 
 <section class="frame search-demo" id="try" aria-label="Explore a Needle search" data-needle-demo use:artworkMotion>
   <div class="demo-toolbar"><span class="demo-name">Needle <span class="quiet">/ Collection search</span></span><span class="small-label">10,000 Met artworks</span></div>
-  <p class="small-label">Prepared searches — choose a query to explore its results.</p>
+  <p class="small-label">Choose a prepared search to explore its results.</p>
   <div class="query-controls" role="group" aria-label="Prepared search queries">
     {#each data.examples as item, i}<button type="button" class="chip" aria-pressed={selected === i} onclick={() => choose(i)}>{item.query}</button>{/each}
   </div>
   <div class="search-layout">
     <div class="results-panel">
-      <div class="panel-heading"><h2>Four results to explore</h2><span class="small-label">Select an artwork</span></div>
+      <div class="panel-heading"><svelte:element this={resultsHeading}>Search results</svelte:element><span class="small-label">Select an artwork</span></div>
       <div class="artwork-grid" aria-label="Search results">
         {#each example.artworks as item, i (item.id)}
           <button type="button" class="artwork-card" aria-pressed={resultIndex === i} onclick={() => resultIndex = i} aria-label={`Inspect ${item.title}`}>
-            <span class="artwork-image"><span class="rank">{i + 1}</span>{#if item.image && !failed.includes(item.id)}<img src={item.image} alt="" width="420" height="520" loading="eager" onerror={() => failed = [...failed, item.id]} />{:else}<span class="image-unavailable">Image unavailable</span>{/if}</span>
-            <span class="artwork-title">{item.title}</span><span class="artwork-artist">{item.artist}</span>
+            <span class="artwork-image"><span class="rank">{i + 1}</span>{#if item.image && !failed.includes(item.id)}<img src={item.image} alt="" width="420" height="520" loading={embedded ? 'lazy' : 'eager'} onerror={() => failed = [...failed, item.id]} />{:else}<span class="image-unavailable">Image unavailable</span>{/if}</span>
+            <span class="artwork-title">{item.title}</span><span class="artwork-artist">{item.artist}</span>{#if embedded}<span class="artwork-selected" aria-hidden="true">✓ Selected</span>{/if}
           </button>
         {/each}
       </div>
@@ -38,4 +40,4 @@
   </div>
   <div class="query-route" aria-label="Search path"><span>Metadata query</span><span aria-hidden="true">→</span><span>Hybrid retrieval</span><span aria-hidden="true">→</span><span>Ranked IDs</span><span aria-hidden="true">→</span><span class="route-final">Visible artwork</span></div>
 </section>
-<p class="cap">Prepared searches from Needle’s released engine and 10,000-record corpus. Select a query and inspect its results.</p>
+<p class="cap">Ranked results from Needle’s released engine and 10,000-record corpus.</p>
