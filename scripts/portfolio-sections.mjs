@@ -1,3 +1,4 @@
+import { engineeringNotes } from './engineering-notes.mjs';
 import assert from 'node:assert/strict';
 import works from './needle-artworks.json' with { type: 'json' };
 
@@ -51,6 +52,6 @@ export function applyPortfolioSections(html) {
       assert.ok(match, 'Expected Needle case action');
       return start + needle(match[1]) + actions + '</div></div></article>';
     })
-    .replace(bio, about)
-    .replace('</head>', `<link rel="stylesheet" href="/projects/f24/experience.css?v=2"><link rel="stylesheet" href="/projects/needle/portfolio-sections.css?v=4"><script defer src="${gallery}/select.js?v=2"></script></head>`);
+    .replace(bio, engineeringNotes + about)
+    .replace('</head>', `<link rel="stylesheet" href="/projects/f24/experience.css?v=2"><link rel="stylesheet" href="/projects/needle/portfolio-sections.css?v=5"><script defer src="${gallery}/select.js?v=2"></script></head>`);
 }

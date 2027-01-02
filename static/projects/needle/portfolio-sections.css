@@ -198,3 +198,40 @@ body :is(.media-link, .xp-ph, .project-cartridge):focus-visible {
   }
   #work #panel-needle .project-actions { align-self: end; }
 }
+
+.engineering-notes {
+  padding-inline: clamp(20px, 4vw, 56px);
+  background: var(--paper);
+  display: grid;
+  grid-template-columns: minmax(0, .73fr) minmax(0, 1.27fr);
+  gap: 6vw;
+  padding-block: clamp(48px, 6vw, 104px);
+  scroll-margin-top: 96px;
+  overflow-wrap: anywhere;
+}
+.engineering-notes h2 {
+  margin: 0;
+  font: 500 clamp(32px, 3.8vw, 72px)/1.04 var(--display);
+  letter-spacing: -.055em;
+}
+.engineering-notes details { border-top: 1px solid currentColor; }
+.engineering-notes summary {
+  scroll-margin-block: 100px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+  padding-block: .85em;
+  font: 500 clamp(19px, 1.9vw, 32px)/1.22 var(--display);
+  letter-spacing: -.035em;
+  cursor: pointer;
+  list-style: none;
+}
+.engineering-notes summary::-webkit-details-marker { display:none; }
+.engineering-notes summary::after { content: '+'; }
+.engineering-notes details[open] summary::after { content: '−'; }
+.engineering-notes p, .engineering-notes a { font-size: clamp(17px, 1.2vw, 21px); line-height: 1.5; }
+.engineering-notes p { max-width: 60ch; margin: 0 0 .8em; }
+.engineering-notes a { display: inline-block; padding-block: .5em 1.5em; color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+.engineering-notes :is(a, summary):focus-visible { background: #29221c; color: #fff; outline: none; }
+@media (max-width: 800px) { .engineering-notes { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
